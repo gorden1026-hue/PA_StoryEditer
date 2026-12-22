@@ -37,7 +37,7 @@ button{cursor:pointer}
 .btn.danger:hover{border-color:var(--err);color:var(--err)}
 
 /* 상단 */
-.top{display:flex;align-items:center;gap:8px;padding:0 14px;height:52px;background:var(--card);border-bottom:1px solid var(--line);flex:none}
+.top{display:flex;align-items:center;gap:8px;padding:6px 14px;min-height:52px;flex-wrap:wrap;row-gap:6px;background:var(--card);border-bottom:1px solid var(--line);flex:none}
 .brand{font-weight:700;font-size:16px;letter-spacing:-.01em;margin-right:6px}
 .bookname{color:var(--slate);max-width:26ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sp{flex:1}
@@ -166,6 +166,32 @@ table.cs th{color:var(--slate);font-weight:600;border-top:0}
 #toast.bad{background:var(--err)}
 .err{color:var(--err);font-size:12.5px;margin-top:4px;white-space:pre-wrap}
 
+.savestate{font-size:12px;color:var(--slate);white-space:nowrap}
+.savestate.dirty{color:var(--warn);font-weight:600}
+.savestate.dirty::before{content:"● "}
+.hrow{display:grid;grid-template-columns:96px 1fr auto;gap:10px;align-items:center;padding:7px 8px;border-bottom:1px solid var(--line2)}
+.hrow.cur{background:var(--cue-bg);border-radius:6px}
+.hrow small{display:block}
+.ht{font-variant-numeric:tabular-nums;font-weight:600}
+.kv{display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center;margin:0 0 12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.kv label{display:flex;gap:6px;align-items:center}
+.kv select{width:auto}
+.reason{font-size:11px;padding:1px 8px;border-radius:99px;background:var(--c-x-bg);color:var(--slate);font-weight:600;margin-right:6px}
+.reason.manual{background:var(--c-text-bg);color:var(--c-text)}
+.bk-actions{display:flex;gap:4px}
+
+/* 에셋 / 재생 */
+.bgimg{position:absolute;inset:0;background-size:cover;background-position:center;background-repeat:no-repeat}
+.bgtag{position:absolute;left:2.4%;top:2.4%;background:#0A0E16B0;border:1px solid #ffffff2e;border-radius:99px;padding:.1em .8em;font-size:max(9px,1.4cqw);word-break:break-all;max-width:60%}
+.pc.has-img{width:26%;height:72%;aspect-ratio:auto;border:0;background:transparent;overflow:visible;justify-content:flex-end;padding:0}
+.pc .pimg{position:absolute;inset:0;background-size:contain;background-repeat:no-repeat;background-position:center bottom}
+.pc.has-img .id,.pc.has-img .nm{position:relative;z-index:1;background:#0A0E16CC;color:var(--stage-ink);padding:.1em .7em;border-radius:99px}
+.pc.has-img .id{background:hsl(var(--h) 60% 64%);color:#0E1219}
+.ctl.wrap{flex-wrap:wrap}
+.ctl .chk{margin:0;align-items:center}
+.ctl .chk input[type=number]{width:76px;padding:3px 6px}
+.stage.playing{cursor:pointer}
+#assetState{margin:0;flex:1;min-width:0}
 @media (max-width:1100px){
   .work{grid-template-columns:1fr}
   .tabs{display:flex}
@@ -186,13 +212,18 @@ table.cs th{color:var(--slate);font-weight:600;border-top:0}
     <button class="btn sm" data-pane="view" aria-pressed="false">미리보기</button>
   </div>
   <span class="sp"></span>
+  <span class="savestate" id="saveState" aria-live="polite"></span>
   <button class="btn ghost sm" id="bUndo" title="되돌리기 (Ctrl+Z)">되돌리기</button>
   <button class="btn ghost sm" id="bRedo" title="다시 실행 (Ctrl+Y)">다시 실행</button>
+  <button class="btn ghost sm" id="bHistory" title="작업 기록 보기">기록</button>
+  <button class="btn ghost sm" id="bBackup" title="자동 백업 보기">백업</button>
   <button class="btn sm" id="bIssues" title="점검 목록으로 이동">점검 <span class="badge" id="issueBadge">0</span></button>
   <button class="btn sm" id="bNew">새 책</button>
   <button class="btn sm" id="bSample">샘플</button>
   <button class="btn sm" id="bImport">가져오기</button>
-  <button class="btn pri sm" id="bExport">내보내기</button>
+  <button class="btn sm" id="bExport" title="게임에서 쓸 JSON으로 내보내기">내보내기</button>
+  <button class="btn sm" id="bSaveAs" title="다른 이름으로 저장 (Ctrl+Shift+S)">다른 이름으로</button>
+  <button class="btn pri sm" id="bSave" title="내 컴퓨터에 저장 (Ctrl+S)">저장</button>
 </header>
 <main class="work" id="work" data-pane="edit">
   <nav class="pane rail" id="tree" aria-label="구조"></nav>
@@ -557,6 +588,111 @@ function validateBook(book) {
   return out;
 }
 
+/* ---- 브라우저 저장소: 현재 내용, 되돌리기 기록, 자동 백업, 저장본 ----
+   localStorage는 문자열만 담고 용량(보통 5MB 안팎)이 작아서, 쓰기가 실패해도 편집이 멈추지 않도록 모든 쓰기를 예외 없이 true/false로 돌려준다.
+   ls에는 localStorage와 같은 getItem/setItem/removeItem을 가진 객체를 넘긴다. (테스트에서는 가짜 저장소) */
+function makeStore(ls, opts) {
+  const o = Object.assign({ histBudget:1500000, bakBudget:1500000, now:() => Date.now() }, opts || {});
+  const K = { cur:'storyEditor.autosave.v1', hist:'storyEditor.history.v1', bak:'storyEditor.backups.v1', saves:'storyEditor.saves.v1', set:'storyEditor.settings.v1' };
+  const read = (k, d) => { try { const r = ls.getItem(k); return r == null ? d : JSON.parse(r); } catch (e) { return d; } };
+  const write = (k, v) => { try { ls.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+  const remove = k => { try { ls.removeItem(k); } catch (e) { /* 무시 */ } };
+  const uid = () => 's' + o.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const DEF = { backupMin:5, backupMax:10, persistHistory:true };
+  const arrOf = k => { const v = read(k, []); return Array.isArray(v) ? v : []; };
+
+  /* 현재 위치(idx)를 중심으로, 먼저 되돌리기 쪽 그다음 다시 실행 쪽을 예산 안에서 채운다 */
+  function trimHistory(stack, idx, budget) {
+    let lo = idx, hi = idx, used = stack[idx].length;
+    while (lo > 0 && used + stack[lo - 1].length <= budget) { lo--; used += stack[lo].length; }
+    while (hi < stack.length - 1 && used + stack[hi + 1].length <= budget) { hi++; used += stack[hi].length; }
+    return { idx: idx - lo, stack: stack.slice(lo, hi + 1) };
+  }
+  function limitBackups(list) {
+    const max = Math.max(1, api.getSettings().backupMax), kept = []; let used = 0;
+    for (const b of list) {
+      if (kept.length >= max) break;
+      if (kept.length && used + b.json.length > o.bakBudget) break;
+      kept.push(b); used += b.json.length;
+    }
+    return kept;
+  }
+
+  const api = {
+    K,
+    /* 설정 */
+    getSettings() { return Object.assign({}, DEF, read(K.set, {})); },
+    setSettings(patch) { const s = Object.assign(api.getSettings(), patch); write(K.set, s); return s; },
+
+    /* 현재 내용 (편집할 때마다 저장). slotId는 이 내용이 이어서 편집 중인 저장본 */
+    saveCurrent(json, slotId) { return write(K.cur, { t:o.now(), json, slot:slotId || null }); },
+    loadCurrent() { const c = read(K.cur, null); return (c && typeof c.json === 'string') ? c : null; },
+
+    /* 되돌리기 기록. 용량이 모자라면 오래된 쪽부터 줄여서 다시 시도하고, 그래도 안 되면 기록 저장을 포기한다 */
+    saveHistory(stack, idx) {
+      if (!stack.length || idx < 0) { remove(K.hist); return null; }
+      let budget = o.histBudget;
+      for (let i = 0; i < 4; i++) {
+        const t = trimHistory(stack, idx, budget);
+        if (write(K.hist, t)) return t;
+        budget = Math.floor(budget / 2);
+      }
+      remove(K.hist);
+      return null;
+    },
+    /* 저장해 둔 기록을 현재 내용에 이어 붙인다. 기록의 마지막 저장 뒤에 바뀐 내용은 한 단계로 묶인다 */
+    loadHistory(currentJson) {
+      const h = read(K.hist, null);
+      if (!h || !Array.isArray(h.stack) || !h.stack.length || typeof h.idx !== 'number' || h.idx < 0 || h.idx >= h.stack.length) return null;
+      if (!h.stack.every(x => typeof x === 'string')) return null;
+      let stack = h.stack, j = stack.lastIndexOf(currentJson);
+      if (j < 0) { stack = stack.slice(0, h.idx + 1); stack.push(currentJson); j = stack.length - 1; }
+      return { stack, idx: j };
+    },
+    clearHistory() { remove(K.hist); },
+
+    /* 자동 백업. 최신이 맨 앞. 직전 백업과 같은 내용이면 만들지 않는다 */
+    addBackup(json, meta) {
+      const list = arrOf(K.bak);
+      if (list.length && list[0].json === json) return false;
+      meta = meta || {};
+      list.unshift({ id:uid(), t:o.now(), title:meta.title || '', reason:meta.reason || 'auto', size:json.length, json });
+      const kept = limitBackups(list);
+      for (let i = 0; i < 4; i++) { if (write(K.bak, kept)) return true; if (kept.length > 1) kept.pop(); else break; }
+      return false;
+    },
+    listBackups() { return arrOf(K.bak); },
+    getBackup(id) { return arrOf(K.bak).find(b => b.id === id) || null; },
+    lastBackup() { return arrOf(K.bak)[0] || null; },
+    deleteBackup(id) { return write(K.bak, arrOf(K.bak).filter(b => b.id !== id)); },
+    trimBackups() { return write(K.bak, limitBackups(arrOf(K.bak))); },
+    clearBackups() { remove(K.bak); },
+
+    /* 저장본(이름 붙여 직접 저장) */
+    listSaves() { return arrOf(K.saves).sort((a, b) => b.t - a.t); },
+    getSlot(id) { return arrOf(K.saves).find(x => x.id === id) || null; },
+    saveSlot(e) {
+      const list = arrOf(K.saves);
+      let slot = e.id ? list.find(x => x.id === e.id) : null;
+      if (slot) { slot.json = e.json; slot.title = e.title || ''; if (e.name) slot.name = e.name; }
+      else { slot = { id:uid(), name:e.name || e.title || '이름 없음', title:e.title || '', json:e.json }; list.push(slot); }
+      slot.t = o.now(); slot.size = e.json.length;
+      return write(K.saves, list) ? slot.id : null;
+    },
+    renameSlot(id, name) { const list = arrOf(K.saves), s = list.find(x => x.id === id); if (!s) return false; s.name = name; return write(K.saves, list); },
+    deleteSlot(id) { return write(K.saves, arrOf(K.saves).filter(x => x.id !== id)); },
+
+    /* 사용량 (글자 수) */
+    usage() {
+      const len = k => { try { const r = ls.getItem(k); return r ? r.length : 0; } catch (e) { return 0; } };
+      const u = { cur:len(K.cur), hist:len(K.hist), bak:len(K.bak), saves:len(K.saves), set:len(K.set) };
+      u.total = u.cur + u.hist + u.bak + u.saves + u.set;
+      return u;
+    }
+  };
+  return api;
+}
+
 /* ---- 샘플 ---- */
 function sampleBook() {
   const ev = (id, ...args) => ({ method: id, argument: args.map(String) });
@@ -586,7 +722,7 @@ function sampleBook() {
 }
 
 return { CATS, DEFS, defById, defaultArgs, newEvent, newLine, newStory, newBattle, newBox, newBook,
-  normalizeBook, exportBook, editsFromEvents, richRuns, computeStage, resolveTextLine, validateBook, sampleBook };
+  normalizeBook, exportBook, editsFromEvents, richRuns, computeStage, resolveTextLine, validateBook, sampleBook, makeStore };
 })();
 </script>
 
@@ -618,28 +754,131 @@ function h(tag, attrs, ...kids) {
 }
 
 /* ---- 상태와 되돌리기 ---- */
-const S = { book: null, view: { type:'book', box:0, part:'before' }, line: 0 };
-const H = { stack: [], idx: -1, timer: null, issues: null };
+const S = { book: null, view: { type:'book', box:0, part:'before' }, line: 0, savedSnap: null, saveLabel: '' };
+const H = { stack: [], times: [], idx: -1, timer: null, histTimer: null, issues: null };
 const LS_KEY = 'storyEditor.autosave.v1';
 const lineSel = new WeakMap();
-const TW = { on:false, n:0, timer:null };
+const TW = { on:false, n:0, timer:null, done:null };
+const PB = { on:false, timer:null, driving:false, waitNext:false, si:0, gap:800 };   // 전체 재생 상태
+const Snd = { on:true, bgm:null, bgmKey:'', sfxKey:'', played:new Set(), vol:0.7 };
+
+/* ---- 에셋: Assets/<어드레서블 키>.<확장자> 를 찾아서 보여준다 ---- */
+const IMG_EXT = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'svg'], AUD_EXT = ['mp3', 'ogg', 'wav', 'm4a', 'aac'];
+const Assets = {
+  base: 'Assets/', cache: new Map(), pending: new Map(), timer: null,
+  local: null, localCount: 0, localUrls: [],        // 내 컴퓨터에서 고른 폴더
+  manifest: null, manifestTried: false,              // Assets/manifest.json (있으면 목록으로만 찾음)
+  probeOk: true,                                     // 서버에 파일이 있는지 물어볼 수 있는가
+  href(name) { return this.base + name.split('/').map(encodeURIComponent).join('/'); },
+  candidates(key, kind) {
+    const k = String(key || '').trim().replace(/^[\\/]+/, ''); if (!k) return [];
+    const names = [k], b = k.split('/').pop(); if (b !== k) names.push(b);
+    const known = IMG_EXT.concat(AUD_EXT), exts = kind === 'audio' ? AUD_EXT : IMG_EXT, out = [];
+    for (const n of names) {
+      const m = /\.([a-z0-9]{2,4})$/i.exec(n);
+      if (m && known.includes(m[1].toLowerCase())) out.push(n); else for (const e of exts) out.push(n + '.' + e);
+    }
+    return out;
+  },
+  /* 즉시 답: URL 글자 / null(없음) / undefined(찾는 중) */
+  want(keys, kind) {
+    keys = keys.filter(k => String(k || '').trim()); if (!keys.length) return null;
+    const ck = kind + '|' + keys.join('|');
+    if (this.cache.has(ck)) return this.cache.get(ck);
+    if (!this.pending.has(ck)) { this.pending.set(ck, { keys, kind }); clearTimeout(this.timer); this.timer = setTimeout(() => this.flush(), 350); }
+    return undefined;
+  },
+  async flush() {
+    const jobs = [...this.pending.entries()]; this.pending.clear();
+    await this.loadManifest();
+    for (const [ck, j] of jobs) this.cache.set(ck, await this.find(j.keys, j.kind));
+    updateAssetState(); renderPreview();
+  },
+  async find(keys, kind) {
+    for (const key of keys) for (const c of this.candidates(key, kind)) { const u = await this.url(c); if (u) return u; }
+    return null;
+  },
+  async url(name) {
+    const low = name.toLowerCase();
+    if (this.local) { const u = this.local.get(low) || this.local.get(low.split('/').pop()); if (u) return u; }
+    if (this.manifest) { const real = this.manifest.get(low); return real ? this.href(real) : null; }
+    if (!this.probeOk) return null;
+    try {
+      const r = await fetch(this.href(name), { method:'HEAD' });
+      return (r.ok && !/text\/html/i.test(r.headers.get('content-type') || '')) ? this.href(name) : null;
+    } catch (e) { this.probeOk = false; toast('이 페이지를 파일로 직접 열어서 Assets 폴더를 자동으로 찾을 수 없습니다. \"에셋 폴더 선택\"을 쓰거나 GitHub Pages/로컬 서버로 여세요.', true); return null; }
+  },
+  async loadManifest() {
+    if (this.manifestTried) return; this.manifestTried = true;
+    try {
+      const r = await fetch(this.base + 'manifest.json');
+      if (!r.ok || /text\/html/i.test(r.headers.get('content-type') || '')) return;
+      const j = await r.json(), list = Array.isArray(j) ? j : arr0(j && j.files), m = new Map();
+      for (const f of list) { const p = String(f).replace(/^\.?\/*/, '').replace(/^Assets\//i, ''); if (p) m.set(p.toLowerCase(), p); }
+      if (m.size) this.manifest = m;
+    } catch (e) { /* 없으면 서버에 직접 물어봄 */ }
+  },
+  pickFolder() {
+    const inp = h('input', { type:'file', multiple:true, webkitdirectory:true, directory:true, style:'display:none' });
+    inp.onchange = () => {
+      const files = [...inp.files]; if (!files.length) return;
+      this.localUrls.forEach(u => URL.revokeObjectURL(u)); this.localUrls = [];
+      const m = new Map();
+      for (const f of files) {
+        const rel = (f.webkitRelativePath || f.name).split('/'); const path = (rel.length > 1 ? rel.slice(1) : rel).join('/').toLowerCase();
+        const u = URL.createObjectURL(f); this.localUrls.push(u);
+        m.set(path, u); const b = path.split('/').pop(); if (!m.has(b)) m.set(b, u);
+      }
+      this.local = m; this.localCount = files.length; this.cache.clear(); stopBgm();
+      updateAssetState(); renderPreview(); toast('에셋 ' + files.length + '개를 불러왔습니다. (이 탭에서만 유지됩니다)');
+    };
+    document.body.append(inp); inp.click(); setTimeout(() => inp.remove(), 60000);
+  },
+  status() {
+    if (this.local) return '선택한 폴더 ' + this.localCount + '개 파일 사용 중';
+    if (!this.probeOk) return '파일로 열려서 자동 탐색 불가 — 폴더를 선택하세요';
+    return 'Assets/ 폴더에서 키.확장자 파일을 자동으로 찾습니다';
+  }
+};
+const arr0 = v => (Array.isArray(v) ? v : []);
+function updateAssetState() { const e = $('#assetState'); if (e) e.textContent = Assets.status(); }
+
+/* ---- 소리 ---- */
+function stopBgm() { if (Snd.bgm) { try { Snd.bgm.pause(); } catch (e) { /* 무시 */ } Snd.bgm = null; } Snd.bgmKey = ''; }
+function playOnce(url, loop) { const a = new Audio(url); a.volume = Snd.vol; a.loop = !!loop; const p = a.play(); if (p && p.catch) p.catch(() => {}); return a; }
+function syncSound(s, lineKey) {
+  if (!Snd.on) { stopBgm(); return; }
+  const bk = s.bgm || '';
+  if (bk !== Snd.bgmKey) {
+    stopBgm();
+    if (bk) { const u = Assets.want([bk], 'audio'); if (u) { Snd.bgmKey = bk; Snd.bgm = playOnce(u, true); } }
+  }
+  if (lineKey !== Snd.sfxKey) { Snd.sfxKey = lineKey; Snd.played = new Set(); }
+  for (const x of s.sfx) {
+    if (Snd.played.has(x)) continue;
+    const u = Assets.want([x], 'audio'); if (u === undefined) continue;
+    Snd.played.add(x); if (u) playOnce(u, false);
+  }
+}
+const mark = u => (u === undefined ? ' …' : u === null ? ' (파일 없음)' : ' ♪');
 
 function snapshot() { return JSON.stringify(S.book); }
 function autosave(s) { try { localStorage.setItem(LS_KEY, JSON.stringify({ t: Date.now(), json: s })); } catch (e) { /* 저장소를 쓸 수 없으면 건너뜀 */ } }
 function commitNow() {
   clearTimeout(H.timer); H.timer = null;
   const s = snapshot();
-  if (H.stack[H.idx] === s) return;
-  H.stack = H.stack.slice(0, H.idx + 1); H.stack.push(s);
-  if (H.stack.length > 120) H.stack.shift();
+  if (H.stack[H.idx] === s) { updateTop(); return; }
+  H.stack = H.stack.slice(0, H.idx + 1); H.times = H.times.slice(0, H.idx + 1);
+  H.stack.push(s); H.times.push(Date.now());
+  if (H.stack.length > HIST_MAX) { H.stack.shift(); H.times.shift(); }
   H.idx = H.stack.length - 1;
-  autosave(s); updateTop();
+  autosave(s); scheduleHistorySave(); updateTop();
 }
 function scheduleCommit() { clearTimeout(H.timer); H.timer = setTimeout(commitNow, 350); }
 function flushCommit() { if (H.timer) commitNow(); }
 function restore() {
   S.book = JSON.parse(H.stack[H.idx]);
-  fixSelection(); autosave(H.stack[H.idx]); renderAll();
+  fixSelection(); autosave(H.stack[H.idx]); scheduleHistorySave(); renderAll();
 }
 function undo() { flushCommit(); if (H.idx > 0) { H.idx--; restore(); } }
 function redo() { flushCommit(); if (H.idx < H.stack.length - 1) { H.idx++; restore(); } }
@@ -650,13 +889,13 @@ function fixSelection() {
   S.line = st ? clamp(S.line, 0, Math.max(0, st.Lines.length - 1)) : 0;
 }
 /* 글자 입력처럼 구조가 바뀌지 않는 수정 */
-function touch() { scheduleCommit(); renderPreview(); scheduleIssues(); updateCharList(); }
+function touch() { scheduleCommit(); updateSaveState(true); renderPreview(); scheduleIssues(); updateCharList(); }
 /* 줄/이벤트 추가·삭제처럼 화면 구성이 바뀌는 수정 */
 function structural(keepScroll) { commitNow(); fixSelection(); renderAll(keepScroll); }
 
 function curBox() { return S.view.type === 'book' ? null : S.book.Stories[S.view.box]; }
 function curStory() { const b = curBox(); return (b && S.view.type === 'story') ? (S.view.part === 'before' ? b.beforStory : b.afterStory) : null; }
-function setView(v) { stopTyping(); S.view = Object.assign({ box:0, part:'before' }, v); S.line = v.line || 0; renderAll(); }
+function setView(v) { if (!PB.driving) stopPlayback(); stopTyping(); S.view = Object.assign({ box:0, part:'before' }, v); S.line = v.line || 0; renderAll(); }
 
 /* ---- 알림, 모달 ---- */
 let toastT;
@@ -679,20 +918,248 @@ async function copyText(text) {
   catch (e) { const t = h('textarea', { value:text }); document.body.append(t); t.select(); try { document.execCommand('copy'); toast('복사했습니다.'); } catch (e2) { toast('복사하지 못했습니다. 직접 선택해서 복사하세요.', true); } t.remove(); }
 }
 
+/* ---- 브라우저 저장소: 작업 기록, 자동 백업, 설정 ---- */
+const LS = { auto: LS_KEY, hist: 'storyEditor.history.v1', back: 'storyEditor.backups.v1', set: 'storyEditor.settings.v1' };
+const HIST_MAX = 120;                                  // 기록(되돌리기)으로 들고 있는 최대 개수
+const BUDGET = { hist: 1500000, back: 2000000 };       // 저장 용량 상한(글자 수). 브라우저 저장소는 보통 5MB 안팎이라 여유를 둠
+const SET = { backupMinutes: 5, backupMax: 10, backupOnHide: true };
+const BK = { lastSnap: null, lastAt: 0, timer: null, warned: false };
+const F = { handle: null, name: '', savedAt: 0 };      // 저장 중인 내 컴퓨터의 파일
+const hasSavePicker = typeof window.showSaveFilePicker === 'function';
+const hasOpenPicker = typeof window.showOpenFilePicker === 'function';
+const FILE_TYPES = [{ description: '책 JSON', accept: { 'application/json': ['.json'] } }];
+
+function lsGet(key) { try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
+function lsSet(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; } }
+function warnStorage() { if (BK.warned) return; BK.warned = true; toast('브라우저 저장 공간이 부족해서 오래된 기록을 줄였습니다. 중요한 내용은 "저장"으로 파일에 보관하세요.', true); }
+function parseSnapshot(json) { const b = JSON.parse(json); return (b && Array.isArray(b.Stories)) ? b : Core.normalizeBook(b).book; }
+/* 오래된 것부터 차례로 담긴 목록에서, 용량 상한을 넘지 않도록 앞에서 버릴 개수 */
+function trimToBudget(items, budget, minKeep) {
+  let size = items.reduce((a, i) => a + i.s.length, 0), drop = 0;
+  while (items.length - drop > minKeep && size > budget) { size -= items[drop].s.length; drop++; }
+  return drop;
+}
+
+/* 기록 저장: 글자를 칠 때마다 쓰지 않고 잠깐 모았다가 한 번에 쓴다 */
+function scheduleHistorySave() { clearTimeout(H.histTimer); H.histTimer = setTimeout(saveHistoryNow, 1500); }
+function saveHistoryNow() {
+  clearTimeout(H.histTimer); H.histTimer = null;
+  const items = H.stack.map((s, i) => ({ t: H.times[i], s }));
+  let drop = Math.min(trimToBudget(items, BUDGET.hist, 2), Math.max(0, H.idx));   // 현재 위치보다 앞의 오래된 기록만 버린다
+  for (let tries = 0; tries < 6; tries++) {
+    if (lsSet(LS.hist, { v: 1, idx: H.idx - drop, items: items.slice(drop) })) { if (tries > 0) warnStorage(); return true; }
+    const next = Math.min(Math.max(0, H.idx), drop + Math.max(1, Math.ceil((items.length - drop) / 4)));
+    if (next === drop) break;
+    drop = next;
+  }
+  warnStorage(); return false;
+}
+function loadHistory() {
+  const d = lsGet(LS.hist);
+  if (!d || !Array.isArray(d.items)) return null;
+  const items = d.items.filter(i => i && typeof i.s === 'string' && typeof i.t === 'number');
+  return items.length ? { idx: Number.isInteger(d.idx) ? d.idx : items.length - 1, items } : null;
+}
+function jumpTo(i) {
+  flushCommit();
+  if (i < 0 || i >= H.stack.length || i === H.idx) return;
+  H.idx = i; restore();
+}
+
+/* 설정 */
+function loadSettings() {
+  const d = lsGet(LS.set); if (!d) return;
+  if ([0, 1, 3, 5, 10].includes(d.backupMinutes)) SET.backupMinutes = d.backupMinutes;
+  if ([5, 10, 20, 30].includes(d.backupMax)) SET.backupMax = d.backupMax;
+  if (typeof d.backupOnHide === 'boolean') SET.backupOnHide = d.backupOnHide;
+}
+function saveSettings() { lsSet(LS.set, SET); }
+
+/* 자동 백업 */
+function loadBackups() { const d = lsGet(LS.back); return (d && Array.isArray(d.items)) ? d.items.filter(i => i && typeof i.s === 'string') : []; }
+function trimBackups(items) {
+  while (items.length > SET.backupMax) {            // 개수가 넘치면 오래된 자동 백업부터 지우고, 자동이 없으면 가장 오래된 것을 지운다
+    let k = items.findIndex(i => i.reason !== '수동');
+    if (k < 0) k = 0;
+    items.splice(k, 1);
+  }
+  return items;
+}
+function saveBackups(items) {
+  let list = trimBackups(items.slice());
+  list = list.slice(trimToBudget(list, BUDGET.back, 1));
+  for (let tries = 0; tries < 6; tries++) {
+    if (lsSet(LS.back, { v: 1, items: list })) return list;
+    if (list.length <= 1) break;
+    list = list.slice(Math.max(1, Math.ceil(list.length / 4)));
+  }
+  warnStorage(); return null;
+}
+/* 'saved' | 'same'(바로 앞 백업과 내용이 같음) | 'fail' */
+function makeBackup(reason) {
+  flushCommit();
+  const snap = snapshot(), items = loadBackups(), last = items[items.length - 1];
+  if (last && last.s === snap) { BK.lastSnap = snap; BK.lastAt = Date.now(); return 'same'; }
+  items.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: Date.now(), reason, title: S.book.Title || '', s: snap });
+  if (!saveBackups(items)) return 'fail';
+  BK.lastSnap = snap; BK.lastAt = Date.now();
+  return 'saved';
+}
+/* 책을 통째로 바꾸기 전에 지금 상태를 보관 (아직 아무것도 고치지 않았으면 만들지 않음) */
+function backupBeforeReplace(reason) { if (H.stack.length > 1) makeBackup(reason); }
+function startBackupTimer() {
+  clearInterval(BK.timer);
+  BK.timer = setInterval(() => {
+    if (!SET.backupMinutes || document.hidden) return;
+    if (Date.now() - BK.lastAt < SET.backupMinutes * 60000) return;
+    if (snapshot() === BK.lastSnap) { BK.lastAt = Date.now(); return; }   // 바뀐 것이 없으면 만들지 않음
+    makeBackup('자동');
+  }, 15000);
+}
+function onPageHide() {                              // 탭을 닫거나 숨길 때: 마지막 변경까지 저장하고 백업
+  flushCommit(); saveHistoryNow();
+  if (SET.backupOnHide && snapshot() !== BK.lastSnap) makeBackup('닫기 전');
+}
+function restoreBackup(id) {
+  const item = loadBackups().find(i => i.id === id); if (!item) return;
+  makeBackup('복원 전');                              // 지금 상태를 먼저 보관
+  S.book = parseSnapshot(item.s); S.view = { type:'book', box:0, part:'before' }; S.line = 0;
+  commitNow(); S.savedSnap = null; renderAll(); closeModal();
+  toast('백업을 복원했습니다. "되돌리기"로 복원 전 상태로 돌아갈 수 있습니다.');
+}
+function deleteBackup(id) { saveBackups(loadBackups().filter(i => i.id !== id)); }
+
+/* 기록 / 백업 화면 */
+function pad2(n) { return String(n).padStart(2, '0'); }
+function fmtTime(t) { const d = new Date(t); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds()); }
+function fmtDateTime(t) { const d = new Date(t); return pad2(d.getMonth() + 1) + '/' + pad2(d.getDate()) + ' ' + fmtTime(t); }
+function fmtAgo(t) { const s = Math.max(0, Math.round((Date.now() - t) / 1000)); return s < 60 ? s + '초 전' : s < 3600 ? Math.floor(s / 60) + '분 전' : s < 86400 ? Math.floor(s / 3600) + '시간 전' : Math.floor(s / 86400) + '일 전'; }
+function summarize(snap) {
+  try {
+    const b = JSON.parse(snap); let lines = 0, events = 0, chars = 0;
+    b.Stories.forEach(x => [x.beforStory, x.afterStory].forEach(st => { if (st && st.Lines) { lines += st.Lines.length; st.Lines.forEach(l => { events += (l.Events || []).length; chars += (l.Statement || '').length; }); } }));
+    return { boxes: b.Stories.length, lines, events, chars };
+  } catch (e) { return null; }
+}
+function diffText(a, b) {
+  if (!a || !b) return '';
+  const parts = [], d = (n, label) => { if (n) parts.push(label + ' ' + (n > 0 ? '+' : '') + n); };
+  d(b.boxes - a.boxes, '이야기상자'); d(b.lines - a.lines, '대사'); d(b.events - a.events, '이벤트');
+  if (!parts.length) { const dc = b.chars - a.chars; parts.push(dc ? '글자 ' + (dc > 0 ? '+' : '') + dc : '설정 수정'); }
+  return parts.join(' · ');
+}
+function storageInfo() { const n = k => { try { return (localStorage.getItem(k) || '').length; } catch (e) { return 0; } }; return { hist: n(LS.hist), back: n(LS.back), auto: n(LS.auto) }; }
+const kb = n => Math.max(1, Math.round(n / 1024)) + 'KB';
+
+function openHistory() {
+  flushCommit(); saveHistoryNow();
+  const body = h('div', null);
+  const render = () => {
+    const rows = [];
+    for (let i = H.stack.length - 1; i >= 0; i--) {
+      const cur = summarize(H.stack[i]), prev = i > 0 ? summarize(H.stack[i - 1]) : null;
+      rows.push(h('div', { class: 'hrow' + (i === H.idx ? ' cur' : '') },
+        h('div', { class: 'ht' }, fmtTime(H.times[i]), h('small', { class: 'fh' }, fmtAgo(H.times[i]))),
+        h('div', null, i === 0 ? '가장 오래된 기록' : diffText(prev, cur), cur ? h('small', { class: 'fh' }, '이야기상자 ' + cur.boxes + ' · 대사 ' + cur.lines + '줄 · 이벤트 ' + cur.events + '개') : null),
+        i === H.idx ? h('span', { class: 'badge' }, '현재') : h('button', { class: 'btn sm', onclick: () => { jumpTo(i); render(); } }, '이 시점으로')));
+    }
+    body.replaceChildren(h('p', { class: 'fh', style: 'margin-top:0' }, '고칠 때마다 쌓이는 작업 기록입니다. 브라우저에 저장되어 페이지를 닫았다 열어도 이어서 되돌릴 수 있습니다. 기록은 최대 ' + HIST_MAX + '개이고 저장 공간이 모자라면 오래된 것부터 줄어듭니다.'), rows);
+  };
+  render();
+  const info = storageInfo();
+  openModal('작업 기록', body, [
+    h('span', { class: 'fh', style: 'margin-right:auto' }, '기록 ' + H.stack.length + '개 · 브라우저 저장 약 ' + kb(info.hist)),
+    h('button', { class: 'btn danger', onclick: () => { if (!confirm('현재 상태만 남기고 이전 기록을 모두 지울까요?')) return; const s = H.stack[H.idx]; H.stack = [s]; H.times = [Date.now()]; H.idx = 0; saveHistoryNow(); updateTop(); render(); toast('이전 기록을 지웠습니다.'); } }, '이전 기록 지우기'),
+    h('button', { class: 'btn', onclick: closeModal }, '닫기')]);
+}
+
+function openBackups() {
+  flushCommit();
+  const body = h('div', null);
+  const render = () => {
+    const items = loadBackups().slice().reverse();
+    const settings = h('div', { class: 'kv' },
+      h('label', null, '자동 백업', selectEl([['0', '끄기'], ['1', '1분마다'], ['3', '3분마다'], ['5', '5분마다'], ['10', '10분마다']], String(SET.backupMinutes), v => { SET.backupMinutes = parseInt(v, 10); saveSettings(); startBackupTimer(); })),
+      h('label', null, '보관 개수', selectEl([['5', '5개'], ['10', '10개'], ['20', '20개'], ['30', '30개']], String(SET.backupMax), v => { SET.backupMax = parseInt(v, 10); saveSettings(); saveBackups(loadBackups()); render(); })),
+      h('label', { class: 'chk', style: 'margin:0' }, h('input', { type: 'checkbox', checked: SET.backupOnHide, onchange: e => { SET.backupOnHide = e.target.checked; saveSettings(); } }), '탭을 닫거나 숨길 때도 백업'));
+    const rows = items.length ? items.map(it => {
+      const sum = summarize(it.s);
+      return h('div', { class: 'hrow', style: 'grid-template-columns:1fr auto' },
+        h('div', null, h('span', { class: 'reason' + (it.reason === '수동' ? ' manual' : '') }, it.reason), h('strong', null, fmtDateTime(it.t)), ' ', it.title || '(제목 없음)',
+          h('small', { class: 'fh' }, fmtAgo(it.t) + (sum ? ' · 이야기상자 ' + sum.boxes + ' · 대사 ' + sum.lines + '줄' : '') + ' · 약 ' + kb(it.s.length))),
+        h('div', { class: 'bk-actions' },
+          h('button', { class: 'btn sm', onclick: () => { if (confirm('이 백업으로 되돌릴까요? 지금 상태는 "복원 전" 백업으로 먼저 보관됩니다.')) restoreBackup(it.id); } }, '복원'),
+          h('button', { class: 'btn sm', onclick: () => download((S.book.ID || 'book').replace(/[^\w\-가-힣]+/g, '_') + '_' + fmtDateTime(it.t).replace(/[\/: ]/g, '') + '.json', Core.exportBook(parseSnapshot(it.s), { pretty: true, stripRuntime: true, pruneUnused: false })) }, '내려받기'),
+          h('button', { class: 'btn sm danger', onclick: () => { deleteBackup(it.id); render(); } }, '삭제')));
+    }) : [h('div', { class: 'empty' }, '아직 백업이 없습니다. 자동 백업이 켜져 있으면 고친 내용이 있을 때 정해진 간격마다 만들어집니다.')];
+    const info = storageInfo();
+    body.replaceChildren(settings, rows, h('p', { class: 'fh' }, '백업은 이 브라우저의 저장소에만 있습니다. 브라우저 데이터를 지우면 함께 사라지므로 중요한 내용은 "저장"으로 파일에도 보관하세요. 현재 백업 ' + items.length + '개, 약 ' + kb(info.back) + '.'));
+  };
+  render();
+  openModal('백업', body, [
+    h('button', { class: 'btn pri', onclick: () => { const r = makeBackup('수동'); toast(r === 'saved' ? '백업을 만들었습니다.' : r === 'same' ? '바로 앞 백업과 내용이 같아서 새로 만들지 않았습니다.' : '백업하지 못했습니다. 저장 공간을 확인하세요.', r === 'fail'); render(); } }, '지금 백업'),
+    h('button', { class: 'btn', onclick: closeModal }, '닫기')]);
+}
+
+/* ---- 내 컴퓨터에 저장 ---- */
+function suggestName() { return (S.book.ID || S.book.Title || 'book').replace(/[^\w\-가-힣]+/g, '_') + '.json'; }
+function updateSaveState(forceDirty) {
+  const dirty = !!forceDirty || S.savedSnap === null || (S.savedSnap !== snapshot());
+  const file = F.name ? F.name + ' · ' : '', last = F.savedAt ? '마지막 저장 ' + fmtTime(F.savedAt) : '아직 저장하지 않음';
+  S.saveLabel = file + (dirty ? '저장 안 됨 (' + last + ')' : '저장됨 ' + fmtTime(F.savedAt));
+  const el = $('#saveState'); if (!el) return;
+  el.textContent = S.saveLabel; el.className = 'savestate' + (dirty ? ' dirty' : '');
+}
+/* 저장: 처음에는 위치를 묻고, 그 뒤에는 같은 파일에 바로 덮어쓴다. 파일에 직접 쓸 수 없는 브라우저는 내려받기로 대신한다. */
+async function saveToFile(saveAs) {
+  flushCommit();
+  const text = Core.exportBook(S.book, { pretty: true, stripRuntime: true, pruneUnused: false });   // 작업 파일이므로 쓰지 않는 부분도 남긴다
+  const snap = snapshot();
+  let how = '', name = '';
+  if (hasSavePicker) {
+    try {
+      if (saveAs || !F.handle) F.handle = await window.showSaveFilePicker({ suggestedName: F.name || suggestName(), types: FILE_TYPES });
+      const w = await F.handle.createWritable(); await w.write(text); await w.close();
+      how = 'file'; name = F.handle.name;
+    } catch (e) {
+      if (e && e.name === 'AbortError') return false;//저장 위치 선택을 취소
+      F.handle = null;
+      toast('이 환경에서는 파일에 직접 쓸 수 없어 내려받기로 저장합니다. (' + (e && e.message ? e.message : e.name) + ')', true);
+    }
+  }
+  if (!how) { name = suggestName(); download(name, text); how = 'download'; }
+  F.name = name; F.savedAt = Date.now(); S.savedSnap = snap; updateTop();
+  if (how === 'file') toast(name + ' 파일에 저장했습니다.');
+  else toast(name + ' 파일을 내려받았습니다. 같은 파일에 덮어쓰려면 Chrome이나 Edge에서 여세요.');
+  return true;
+}
+async function openFromFile() {
+  try {
+    const [handle] = await window.showOpenFilePicker({ types: FILE_TYPES });
+    const file = await handle.getFile();
+    applyImport(await file.text(), { fromFile: true, handle, name: file.name });
+  } catch (e) { if (!e || e.name !== 'AbortError') toast('파일을 열지 못했습니다: ' + (e && e.message ? e.message : e), true); }
+}
+
 /* ---- 가져오기 / 내보내기 ---- */
-function applyImport(text) {
+function applyImport(text, src) {
+  src = src || {};
   const r = Core.normalizeBook(JSON.parse(text));
+  backupBeforeReplace('가져오기 전');
   S.book = r.book; S.view = { type:'book', box:0, part:'before' }; S.line = 0;
-  commitNow(); renderAll(); closeModal();
+  F.handle = src.handle || null; F.name = src.name || ''; F.savedAt = 0;
+  commitNow();
+  if (src.fromFile) { S.savedSnap = snapshot(); F.savedAt = Date.now(); } else S.savedSnap = null;   // 파일에서 열었으면 저장된 상태, 붙여넣은 내용은 아직 저장 전
+  renderAll(); closeModal();
   toast(r.warnings.length ? '가져왔습니다. 알림 ' + r.warnings.length + '건: ' + r.warnings[0] : '가져왔습니다.', r.warnings.length > 0);
 }
 function openImport() {
   const err = h('div', { class:'err' });
   const ta = h('textarea', { class:'json', placeholder:'여기에 책(Book) JSON을 붙여 넣으세요', spellcheck:'false' });
-  const run = text => { try { applyImport(text); } catch (e) { err.textContent = 'JSON을 읽지 못했습니다.\n' + e.message; } };
-  const file = h('input', { type:'file', accept:'.json,application/json,text/plain', onchange:async e => { const f = e.target.files[0]; if (f) run(await f.text()); } });
+  const run = (text, fromFile) => { try { applyImport(text, { fromFile }); } catch (e) { err.textContent = 'JSON을 읽지 못했습니다.\n' + e.message; } };
+  const file = h('input', { type:'file', accept:'.json,application/json,text/plain', onchange:async e => { const f = e.target.files[0]; if (f) run(await f.text(), true); } });
   openModal('가져오기', [
-    h('div', { class:'drop' }, '파일을 이 화면에 끌어다 놓거나 아래에서 선택하세요.', h('div', { style:'margin-top:8px' }, file)),
+    h('div', { class:'drop' }, '파일을 이 화면에 끌어다 놓거나 아래에서 선택하세요.', h('div', { style:'margin-top:8px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center' }, file, hasOpenPicker ? h('button', { class:'btn', onclick:openFromFile }, '파일 열기 (이후 저장이 이 파일에 덮어써집니다)') : null)),
     h('label', { class:'f' }, h('span', { class:'fl' }, '또는 JSON 붙여넣기'), ta), err],
     [h('button', { class:'btn', onclick:closeModal }, '취소'), h('button', { class:'btn pri', onclick:() => run(ta.value) }, '붙여넣은 내용 가져오기')]);
 }
@@ -915,12 +1382,20 @@ function renderCenter(keepScroll) {
 function buildSide() {
   const side = $('#side');
   side.append(
-    h('div', { class:'stage-wrap' }, h('div', { class:'stage', id:'stage', role:'img', 'aria-label':'미리보기 무대' })),
+    h('div', { class:'stage-wrap' }, h('div', { class:'stage', id:'stage', role:'img', 'aria-label':'미리보기 무대', onclick:stageClick })),
     h('div', { class:'ctl' },
       h('button', { class:'btn sm', id:'pPrev', onclick:() => stepLine(-1) }, '이전 줄'),
       h('button', { class:'btn sm', id:'pPlay', onclick:toggleTyping }, '글자 재생'),
       h('button', { class:'btn sm', id:'pNext', onclick:() => stepLine(1) }, '다음 줄'),
       h('span', { class:'pos', id:'pPos' })),
+    h('div', { class:'ctl wrap' },
+      h('button', { class:'btn sm pri', id:'pAll', title:'이 이야기를 처음부터 자동 재생합니다. 끝나면 (다음) 버튼으로 다음 이야기를 이어서 재생합니다.', onclick:playAll }, '전체 재생'),
+      h('button', { class:'btn sm pri', id:'pNextStory', style:'display:none', onclick:nextStory }, ''),
+      h('label', { class:'chk' }, h('input', { type:'checkbox', checked:true, onchange:e => { Snd.on = e.target.checked; renderPreview(); } }), '소리'),
+      h('label', { class:'chk' }, '줄 간격(ms)', h('input', { type:'number', value:PB.gap, min:0, step:100, oninput:e => { const v = parseInt(e.target.value, 10); if (!Number.isNaN(v)) PB.gap = clamp(v, 0, 10000); } }))),
+    h('div', { class:'ctl wrap' },
+      h('button', { class:'btn sm', onclick:() => Assets.pickFolder(), title:'내 컴퓨터의 Assets 폴더를 골라서 미리보기에 씁니다' }, '에셋 폴더 선택'),
+      h('span', { class:'fh', id:'assetState' }, Assets.status())),
     h('div', { id:'pvInfo' }),
     h('details', { class:'issues', id:'issues', open:true }, h('summary', null, '점검 ', h('span', { class:'badge', id:'issueBadge2' }, '0')), h('ul', { id:'issueList' })));
 }
@@ -930,19 +1405,99 @@ function stepLine(d) {
 }
 function selectLine(li, scroll) {
   if (S.line === li && !scroll) return;
+  if (!PB.driving) stopPlayback();
   stopTyping(); S.line = li;
   document.querySelectorAll('#center .lc').forEach(el => el.classList.toggle('on', Number(el.getAttribute('data-li')) === li));
   if (scroll) { const el = $('#center .lc[data-li="' + li + '"]'); if (el && el.scrollIntoView) el.scrollIntoView({ block:'nearest', behavior:'smooth' }); }
   renderPreview();
 }
-function stopTyping() { clearInterval(TW.timer); TW.on = false; TW.timer = null; const b = $('#pPlay'); if (b) b.textContent = '글자 재생'; }
+function stopTyping() { clearInterval(TW.timer); TW.on = false; TW.timer = null; TW.done = null; const b = $('#pPlay'); if (b) b.textContent = '글자 재생'; }
+function startTyping(speed, done) {
+  const st = curStory(); if (!st || !st.Lines.length) return;
+  const ms = Math.max(15, speed || 15);
+  stopTyping(); TW.on = true; TW.n = 0; TW.done = done || null; $('#pPlay').textContent = '멈추기';
+  TW.timer = setInterval(() => {
+    TW.n++; const L = st.Lines[S.line];
+    if (!L || TW.n > L.Statement.length) { const f = TW.done; stopTyping(); if (f) f(); }
+    renderPreview();
+  }, ms);
+  renderPreview();
+}
 function toggleTyping() {
+  stopPlayback();
   if (TW.on) { stopTyping(); renderPreview(); return; }
   const st = curStory(); if (!st || !st.Lines.length) return;
-  const stage = Core.computeStage(st.Lines, S.line), ms = Math.max(15, stage.speed || 15);
-  TW.on = true; TW.n = 0; $('#pPlay').textContent = '멈추기';
-  TW.timer = setInterval(() => { TW.n++; const L = st.Lines[S.line]; if (!L || TW.n > L.Statement.length) { stopTyping(); } renderPreview(); }, ms);
-  renderPreview();
+  startTyping(Core.computeStage(st.Lines, S.line).speed);
+}
+
+/* ---- 전체 재생: 한 이야기를 처음부터 끝까지 자동으로 재생하고, 끝나면 (다음) 버튼으로 다음 이야기를 이어 재생 ---- */
+function segments() {
+  const out = [];
+  S.book.Stories.forEach((b, i) => {
+    if (b.kind !== 1) out.push({ type:'story', box:i, part:'before' });
+    if (b.kind !== 0) out.push({ type:'battle', box:i });
+    if (b.kind === 2) out.push({ type:'story', box:i, part:'after' });
+  });
+  return out;
+}
+function segIndex() { return segments().findIndex(g => g.type === S.view.type && g.box === S.view.box && (g.type !== 'story' || g.part === S.view.part)); }
+function segLabel(g) { const b = S.book.Stories[g.box]; return (b.Title || '제목 없음') + ' · ' + (g.type === 'battle' ? '전투' : g.part === 'before' ? '앞 이야기' : '뒤 이야기'); }
+function updatePlayUi() {
+  const a = $('#pAll'), n = $('#pNextStory'), st = $('#stage'); if (!a) return;
+  a.textContent = PB.on ? '정지' : '전체 재생'; a.classList.toggle('pri', !PB.on);
+  if (st) st.classList.toggle('playing', PB.on);
+  const nx = PB.on && PB.waitNext ? segments()[PB.si + 1] : null;
+  n.style.display = nx ? '' : 'none'; if (nx) n.textContent = '다음 ▶ ' + segLabel(nx);
+}
+function stopPlayback() { clearTimeout(PB.timer); PB.timer = null; const was = PB.on; PB.on = false; PB.waitNext = false; if (was) updatePlayUi(); }
+function enterSeg(g) { PB.driving = true; try { setView({ type:g.type, box:g.box, part:g.part || 'before', line:0 }); } finally { PB.driving = false; } }
+function playAll() {
+  if (PB.on) { stopPlayback(); stopTyping(); renderPreview(); return; }
+  const segs = segments(); let i = segIndex();
+  if (i < 0 || segs[i].type !== 'story') {
+    const bx = S.view.type === 'book' ? 0 : S.view.box;
+    i = segs.findIndex(g => g.type === 'story' && g.box >= bx); if (i < 0) i = segs.findIndex(g => g.type === 'story');
+    if (i < 0) { toast('재생할 이야기가 없습니다.', true); return; }
+  }
+  runSeg(i);
+}
+function runSeg(i) {
+  const g = segments()[i]; if (!g) { stopPlayback(); return; }
+  clearTimeout(PB.timer); PB.si = i; PB.waitNext = false; enterSeg(g); PB.on = true; updatePlayUi();
+  if (g.type === 'battle') { atSegEnd(); return; }
+  const st = curStory(); if (!st || !st.Lines.length) { atSegEnd(); return; }
+  playLine();
+}
+function playLine() {
+  if (!PB.on) return;
+  const st = curStory(); if (!st) return;
+  const lines = st.Lines, k = S.line, s = Core.computeStage(lines, k);
+  const typed = Core.resolveTextLine(lines, k, 105) === k && !s.opt.immediate && lines[k].Statement.length > 0;
+  if (typed) startTyping(s.speed, afterLine); else { renderPreview(); afterLine(); }
+}
+function afterLine() {
+  if (!PB.on) return;
+  const st = curStory(); if (!st) return;
+  if (S.line >= st.Lines.length - 1) { atSegEnd(); return; }
+  clearTimeout(PB.timer); PB.timer = setTimeout(advance, Math.max(0, PB.gap));
+}
+function advance() {
+  if (!PB.on || PB.waitNext) return;
+  clearTimeout(PB.timer); PB.timer = null;
+  const st = curStory(); if (!st) return;
+  PB.driving = true; try { selectLine(Math.min(S.line + 1, st.Lines.length - 1), true); } finally { PB.driving = false; }
+  playLine();
+}
+function atSegEnd() {
+  const nx = segments()[PB.si + 1];
+  if (!nx) { PB.on = false; PB.waitNext = false; updatePlayUi(); toast('마지막 이야기까지 재생했습니다.'); return; }
+  PB.waitNext = true; updatePlayUi();
+}
+function nextStory() { if (PB.on && PB.waitNext) runSeg(PB.si + 1); }
+function stageClick() {                              // 재생 중 무대를 누르면: 글자 한꺼번에 → 다음 줄
+  if (!PB.on || PB.waitNext) return;
+  if (TW.on) { TW.n = 1e9; return; }
+  advance();
 }
 function updateCharList() {
   const st = curStory(), dl = $('#dl-chars'); if (!dl) return;
@@ -957,7 +1512,13 @@ function chip(ev) {
 function renderPreview() {
   const stage = $('#stage'), info = $('#pvInfo'); if (!stage) return;
   const st = curStory();
+  if (S.view.type === 'battle' && curBox()) {
+    const bt = curBox().middleBattle; stopBgm();
+    stage.replaceChildren(h('div', { class:'bgl' }, h('div', null, h('small', null, '전투 구간 · 에디터에서는 재생하지 않습니다'), h('b', null, '적 장군 도감 #' + bt.enemyBoss_DictNumb))));
+    info.replaceChildren(); $('#pPos').textContent = ''; $('#pPrev').disabled = true; $('#pNext').disabled = true; return;
+  }
   if (!st || !st.Lines.length) {
+    stopBgm();
     stage.replaceChildren(h('div', { class:'bgl' }, h('div', null, h('small', null, '미리보기'), h('b', null, st ? '대사를 추가하세요' : '앞 이야기나 뒤 이야기를 열면 여기에 표시됩니다'))));
     info.replaceChildren(); $('#pPos').textContent = ''; return;
   }
@@ -971,12 +1532,20 @@ function renderPreview() {
   const runs = textLine ? Core.richRuns(full, Core.editsFromEvents(textLine.Events), shown) : [];
   const spans = runs.map(r => { const sp = h('span', null, r.text); for (const p of Object.keys(r.style)) sp.style.setProperty(p, r.style[p]); return sp; });
 
-  const kids = [h('div', { class:'thirds' }), h('div', { class:'safe' }),
-    h('div', { class:'bgl' }, h('div', null, h('small', null, s.bg ? '배경' + (s.bgMethod ? ' · ' + s.bgMethod : '') : '배경 없음'), h('b', null, s.bg || '—')))];
+  const bgU = s.bg ? Assets.want([s.bg], 'image') : null, bgLabel = '배경' + (s.bgMethod ? ' · ' + s.bgMethod : '');
+  const kids = [];
+  if (bgU) kids.push(h('div', { class:'bgimg', style:'background-image:url("' + bgU + '")' }));
+  kids.push(h('div', { class:'thirds' }), h('div', { class:'safe' }));
+  if (bgU) kids.push(h('div', { class:'bgtag' }, bgLabel + ' · ' + s.bg));
+  else kids.push(h('div', { class:'bgl' }, h('div', null, h('small', null, s.bg ? bgLabel + (bgU === undefined ? ' · 파일 찾는 중…' : ' · 파일 없음') : '배경 없음'), h('b', null, s.bg || '—'))));
   s.order.forEach((id, n) => { const c = s.chars[id];
-    kids.push(h('div', { class:'pc', style:'--h:' + ((n * 67 + 190) % 360) + ';left:calc(50% + ' + (c.x / 1920 * 100) + '%);top:calc(50% - ' + (c.y / 1080 * 100) + '%)' },
-      h('span', { class:'id' }, c.id), h('span', { class:'nm' }, c.name || '(이름 없음)'), h('span', { class:'ad' }, c.addr || '(이미지 없음)'), h('span', { class:'an' }, c.anim || ''))); });
-  const bd = []; if (s.bgm) bd.push(h('span', { class:'bd' }, '배경음 · ' + s.bgm)); s.sfx.forEach(x => bd.push(h('span', { class:'bd' }, '효과음 · ' + x)));
+    const cu = c.addr ? Assets.want([c.addr + '_' + c.anim, c.addr], 'image') : null;
+    kids.push(h('div', { class:'pc' + (cu ? ' has-img' : ''), style:'--h:' + ((n * 67 + 190) % 360) + ';left:calc(50% + ' + (c.x / 1920 * 100) + '%);top:calc(50% - ' + (c.y / 1080 * 100) + '%)' },
+      cu ? h('div', { class:'pimg', style:'background-image:url("' + cu + '")' }) : null,
+      h('span', { class:'id' }, c.id), h('span', { class:'nm' }, c.name || '(이름 없음)'),
+      cu ? null : h('span', { class:'ad' }, c.addr ? c.addr + (cu === undefined ? ' …' : ' (파일 없음)') : '(이미지 없음)'), cu ? null : h('span', { class:'an' }, c.anim || ''))); });
+  syncSound(s, S.view.box + ':' + S.view.part + ':' + k);
+  const bd = []; if (s.bgm) bd.push(h('span', { class:'bd' }, '배경음 · ' + s.bgm + mark(Assets.want([s.bgm], 'audio')))); s.sfx.forEach(x => bd.push(h('span', { class:'bd' }, '효과음 · ' + x + mark(Assets.want([x], 'audio')))));
   if (bd.length) kids.push(h('div', { class:'badges' }, bd));
   if (s.opt.middle) kids.push(h('div', { class:'mid' }, spans));
   else if (!s.opt.hideBox) kids.push(h('div', { class:'dlg' }, !s.opt.hideName && speaker ? h('div', { class:'nm' }, speaker) : null, h('div', { class:'tx' }, spans)));
@@ -1016,37 +1585,60 @@ function updateTop() {
   $('#bookName').textContent = S.book ? (S.book.Title || '제목 없음') : '';
   document.title = '스토리 에디터' + (S.book && S.book.Title ? ' · ' + S.book.Title : '');
   $('#bUndo').disabled = H.idx <= 0; $('#bRedo').disabled = H.idx >= H.stack.length - 1;
+  updateSaveState();
 }
 function renderAll(keepScroll) { renderTree(); renderCenter(keepScroll); updateCharList(); renderPreview(); renderIssues(); updateTop(); }
 
-function setBook(book, msg) { S.book = book; S.view = { type:'book', box:0, part:'before' }; S.line = 0; commitNow(); renderAll(); if (msg) toast(msg); }
+function setBook(book, msg, backupReason) {
+  if (backupReason) backupBeforeReplace(backupReason);
+  S.book = book; S.view = { type:'book', box:0, part:'before' }; S.line = 0;
+  F.handle = null; F.name = ''; F.savedAt = 0; commitNow(); S.savedSnap = null; renderAll(); if (msg) toast(msg);
+}
 function bind() {
-  $('#bNew').onclick = () => setBook(Core.newBook(), '새 책을 만들었습니다. 이전 내용은 "되돌리기"로 복구할 수 있습니다.');
-  $('#bSample').onclick = () => setBook(Core.sampleBook().book, '샘플 책을 열었습니다.');
+  $('#bNew').onclick = () => setBook(Core.newBook(), '새 책을 만들었습니다. 이전 내용은 "되돌리기"나 "백업"으로 복구할 수 있습니다.', '새 책 전');
+  $('#bSample').onclick = () => setBook(Core.sampleBook().book, '샘플 책을 열었습니다.', '샘플 열기 전');
   $('#bImport').onclick = openImport; $('#bExport').onclick = openExport;
+  $('#bSave').onclick = () => saveToFile(false); $('#bSaveAs').onclick = () => saveToFile(true);
+  $('#bHistory').onclick = openHistory; $('#bBackup').onclick = openBackups;
+  document.addEventListener('visibilitychange', () => { if (document.hidden) onPageHide(); });
+  window.addEventListener('pagehide', onPageHide);
   $('#bUndo').onclick = undo; $('#bRedo').onclick = redo;
   $('#bIssues').onclick = () => { const d = $('#issues'); d.open = true; $('#work').setAttribute('data-pane', 'view'); document.querySelectorAll('#tabs .btn').forEach(x => x.setAttribute('aria-pressed', String(x.getAttribute('data-pane') === 'view'))); if (d.scrollIntoView) d.scrollIntoView({ block:'nearest' }); };
   document.querySelectorAll('#tabs .btn').forEach(b => { b.onclick = () => { $('#work').setAttribute('data-pane', b.getAttribute('data-pane')); document.querySelectorAll('#tabs .btn').forEach(x => x.setAttribute('aria-pressed', String(x === b))); }; });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') closeModal();
     const mod = e.ctrlKey || e.metaKey, tag = (document.activeElement && document.activeElement.tagName) || '', typing = tag === 'INPUT' || tag === 'TEXTAREA';
-    if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); openExport(); }
+    if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); saveToFile(e.shiftKey); }
     else if (mod && !typing && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
     else if (mod && !typing && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); }
   });
   window.addEventListener('dragover', e => e.preventDefault());
-  window.addEventListener('drop', async e => { e.preventDefault(); const f = e.dataTransfer && e.dataTransfer.files[0]; if (!f) return; try { applyImport(await f.text()); } catch (x) { toast('JSON을 읽지 못했습니다: ' + x.message, true); } });
+  window.addEventListener('drop', async e => {
+    e.preventDefault();
+    const dt = e.dataTransfer, f = dt && dt.files[0]; if (!f) return;
+    const it = dt.items && dt.items[0], hp = (it && it.getAsFileSystemHandle) ? it.getAsFileSystemHandle() : null;   // 이벤트가 끝나기 전에 불러야 함
+    let handle = null;
+    try { const hd = hp ? await hp : null; if (hd && hd.kind === 'file') handle = hd; } catch (x) { handle = null; }
+    try { applyImport(await f.text(), { fromFile:true, handle, name:f.name }); } catch (x) { toast('JSON을 읽지 못했습니다: ' + x.message, true); }
+  });
 }
 function boot() {
-  buildSide(); bind();
+  buildSide(); bind(); loadSettings();
+  const hist = loadHistory();                         // 저장해 둔 작업 기록
+  if (hist) { H.stack = hist.items.map(i => i.s); H.times = hist.items.map(i => i.t); H.idx = clamp(hist.idx, 0, H.stack.length - 1); }
   let restored = false;
-  try { const raw = localStorage.getItem(LS_KEY); if (raw) { S.book = Core.normalizeBook(JSON.parse(JSON.parse(raw).json)).book; restored = true; } } catch (e) { /* 저장본이 없거나 읽을 수 없음 */ }
-  if (!restored) S.book = Core.sampleBook().book;
-  commitNow(); renderAll();
-  toast(restored ? '이전 작업을 복원했습니다. 새로 시작하려면 "새 책"을 누르세요.' : '샘플 책을 열었습니다. 대사를 눌러 보거나 JSON을 가져오세요.');
+  try {
+    const auto = lsGet(LS.auto);                      // 가장 마지막 상태
+    if (auto && auto.json) { S.book = parseSnapshot(auto.json); restored = true; }
+    else if (H.stack.length) { S.book = parseSnapshot(H.stack[H.idx]); restored = true; }
+  } catch (e) { S.book = null; }
+  if (!S.book) { H.stack = []; H.times = []; H.idx = -1; S.book = Core.sampleBook().book; restored = false; }
+  const bs = loadBackups(); BK.lastSnap = bs.length ? bs[bs.length - 1].s : null; BK.lastAt = Date.now();
+  commitNow(); renderAll(); startBackupTimer();
+  toast(restored ? '이전 작업을 복원했습니다. 기록 ' + H.stack.length + '개가 이어졌습니다. 새로 시작하려면 "새 책"을 누르세요.' : '샘플 책을 열었습니다. 대사를 눌러 보거나 JSON을 가져오세요.');
 }
 
-window.StoryEditor = { state:S, history:H, renderAll, setView, structural, touch, undo, redo, commitNow, selectLine, stepLine, toggleTyping, stopTyping, applyImport, openExport, openImport, goTo, renderIssues };
+window.StoryEditor = { state:S, history:H, settings:SET, backupState:BK, file:F, saveHistoryNow, loadHistory, loadBackups, makeBackup, restoreBackup, deleteBackup, openHistory, openBackups, jumpTo, saveToFile, openFromFile, summarize, diffText, renderAll, setView, structural, touch, undo, redo, commitNow, selectLine, stepLine, toggleTyping, stopTyping, playAll, nextStory, stopPlayback, assets:Assets, applyImport, openExport, openImport, goTo, renderIssues };
 boot();
 })();
 </script>
