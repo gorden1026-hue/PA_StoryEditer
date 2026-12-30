@@ -180,6 +180,28 @@ table.cs th{color:var(--slate);font-weight:600;border-top:0}
 .reason.manual{background:var(--c-text-bg);color:var(--c-text)}
 .bk-actions{display:flex;gap:4px}
 
+
+/* 전투 소환 계획 */
+.dbbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin-bottom:10px}
+.usearch{position:relative}.usearch input{width:100%}
+.ures{position:absolute;left:0;right:0;top:100%;z-index:30;background:var(--card);border:1px solid var(--line);border-radius:6px;box-shadow:0 6px 20px #0003;max-height:260px;overflow:auto}
+.ures button{display:flex;width:100%;gap:8px;border:0;background:none;text-align:left;padding:6px 10px}
+.ures button:hover{background:var(--cue-bg)}.ures small{color:var(--slate);margin-left:auto}.ures .fh{padding:6px 10px;margin:0}
+.sp{--hue:var(--cue);border:1px solid var(--line);border-left:5px solid var(--hue);border-radius:8px;background:var(--card);margin-bottom:8px}
+.sp-h{display:flex;align-items:center;gap:6px;padding:7px 8px 7px 10px;cursor:pointer}
+.sp-sum{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp-b{padding:10px 12px 8px;border-top:1px solid var(--line2)}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 14px}.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 14px}
+.tl{margin:6px 0 10px}.tl-l{display:flex;align-items:center;gap:8px;height:17px;margin-bottom:2px}
+.tl-n{width:92px;flex:none;font-size:11px;color:var(--slate);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl-t{position:relative;flex:1;height:9px;background:var(--line2);border-radius:5px}
+.tl-t.tl-ax{background:none;height:14px;border-bottom:1px solid var(--line)}.tl-t.tl-ax span{position:absolute;top:-3px;font-size:10px;color:var(--slate);transform:translateX(-50%)}
+.tl-m{position:absolute;top:-3px;width:5px;height:15px;margin-left:-2px;border-radius:2px;border:1px solid #fff}
+.bdv{position:relative;width:100%;max-width:520px;border:1px solid var(--line);border-radius:4px;background-color:#F3F6F9;background-image:linear-gradient(#18222F14 1px,transparent 1px),linear-gradient(90deg,#18222F14 1px,transparent 1px);margin:6px 0 4px}
+.bdv i{position:absolute;width:10px;height:10px;margin:0 -5px -5px;border-radius:50%;border:1.5px solid #fff;box-shadow:0 0 0 1px #0004}
+.bdv i.out{border-color:var(--err);box-shadow:0 0 0 2px var(--err)}
+.bdv b{position:absolute;font-size:11px;padding:0 5px;border-radius:3px;color:#fff;transform:translate(-50%,50%)}
+.bdv b.me{background:#2B6CB0}.bdv b.op{background:#B03A2E}
 /* 에셋 / 재생 */
 .bgimg{position:absolute;inset:0;background-size:cover;background-position:center;background-repeat:no-repeat}
 .bgtag{position:absolute;left:2.4%;top:2.4%;background:#0A0E16B0;border:1px solid #ffffff2e;border-radius:99px;padding:.1em .8em;font-size:max(9px,1.4cqw);word-break:break-all;max-width:60%}
@@ -326,7 +348,7 @@ function canonicalize(obj, keys) {
 const newEvent = id => ({ method: id, argument: defaultArgs(id) });
 const newLine = () => ({ CharacterID:'', Statement:'', Events:[] });
 const newStory = title => ({ Title: title || '', subtitle:'', ID:'', Lines:[newLine()] });
-const newBattle = () => ({ enemyBoss_DictNumb:0, myBoss_DictNumb:-1, w:20, h:10, battleType:0, starQuests:[], pveEnemyPatern:null });
+const newBattle = () => ({ enemyBoss_DictNumb:0, myBoss_DictNumb:-1, w:20, h:10, battleType:0, starQuests:[], pveEnemyPatern:null, spawnPlan:[] });
 const newBox = () => ({ Title:'새 이야기', subtitle:'', ID:'', statement:'', imageAddress:'', kind:0,
   beforStory:newStory('앞 이야기'), middleBattle:newBattle(), afterStory:newStory('뒤 이야기'),
   entryFee:[], fixedRewardDef:-1, firstClearRewardDef:-1, firstThreeStarRewardDef:-1 });
@@ -337,7 +359,7 @@ const BOOK_KEYS = ['Title','Stories','subtitle','ID','coverAddress','chartX','ch
 const BOX_KEYS = ['Title','subtitle','ID','statement','imageAddress','kind','beforStory','middleBattle','afterStory','DidSeen','battleEveluation','entryFee','fixedRewardDef','firstClearRewardDef','firstThreeStarRewardDef','Lines'];
 const STORY_KEYS = ['Title','subtitle','ID','Lines'];
 const LINE_KEYS = ['CharacterID','Statement','Events'];
-const BATTLE_KEYS = ['enemyBoss_DictNumb','myBoss_DictNumb','w','h','pveEnemyPatern','battleType','starQuests'];
+const BATTLE_KEYS = ['enemyBoss_DictNumb','myBoss_DictNumb','w','h','pveEnemyPatern','battleType','starQuests','spawnPlan'];
 
 function normEvent(raw, w, where) {
   const e = canonicalize(raw, ['method','argument']);
@@ -366,7 +388,8 @@ function normBattle(raw) {
     enemyBoss_DictNumb: int(r.enemyBoss_DictNumb, 0), myBoss_DictNumb: int(r.myBoss_DictNumb, -1),
     w: int(r.w, 20), h: int(r.h, 10), battleType: enumVal(r.battleType, BTYPE, 0),
     starQuests: arr(r.starQuests).map(q => { const c = canonicalize(q, ['type','param']); return Object.assign({}, c, { type: enumVal(c.type, QTYPE, 0), param: num(c.param, 0) }); }),
-    pveEnemyPatern: r.pveEnemyPatern == null ? null : r.pveEnemyPatern });
+    pveEnemyPatern: r.pveEnemyPatern == null ? null : r.pveEnemyPatern,
+    spawnPlan: arr(r.spawnPlan).map(normSpawn) });
 }
 function normBox(raw, i, w) {
   const b = canonicalize(raw, BOX_KEYS);
@@ -555,7 +578,7 @@ function validateStory(story, loc, where, add) {
     if (who && !made.has(who)) add('warn', line + ': 말하는 사람 "' + who + '"에 해당하는 인물이 아직 만들어지지 않아 이름칸이 비게 됩니다.', L);
   });
 }
-function validateBook(book) {
+function validateBook(book, ctx) {
   const out = [], add = (level, msg, loc) => out.push({ level, msg, loc });
   if (!str(book.Title).trim()) add('warn', '책 제목이 비어 있습니다.', { type:'book' });
   if (!str(book.ID).trim()) add('warn', '책 ID가 비어 있습니다. 비워 두면 불러온 Addressables 주소가 ID로 쓰입니다.', { type:'book' });
@@ -579,6 +602,23 @@ function validateBook(book) {
       if (b.starQuests.length > 3) add('warn', where + ' 전투: 별 조건은 3개까지만 쓰입니다.', loc);
       b.starQuests.forEach((q, i) => { if (q.type < 0 || q.type > 3) add('error', where + ' 전투: 별 조건 ' + (i + 1) + '의 종류가 올바르지 않습니다.', loc); });
       if (b.pveEnemyPatern != null && typeof b.pveEnemyPatern !== 'object') add('error', where + ' 전투: 적 파티(pveEnemyPatern)는 객체여야 합니다.', loc);
+      (b.spawnPlan || []).forEach((sp, k) => {
+        const sw = where + ' 전투 소환 ' + (k + 1) + (sp.unitName ? '(' + sp.unitName + ')' : '');
+        if (sp.dictNumber < 0) add('error', sw + ': 소환할 유닛이 정해지지 않았습니다.', loc);
+        else if (ctx && ctx.units) {
+          const u = ctx.units[sp.dictNumber];
+          if (!u) add('error', sw + ': 유닛 DB에 도감 번호 ' + sp.dictNumber + '가 없습니다.', loc);
+          else if (sp.unitName && u.name !== sp.unitName) add('warn', sw + ': DB의 #' + sp.dictNumber + '는 \"' + u.name + '\"이라서 저장된 이름 \"' + sp.unitName + '\"과 다릅니다. \"이름으로 다시 연결\"을 눌러 보세요.', loc);
+        }
+        if (sp.time < 0) add('error', sw + ': 소환 시간은 0초 이상이어야 합니다.', loc);
+        if (sp.repeatCount > 1 && sp.interval <= 0) add('warn', sw + ': 반복 소환인데 간격이 0초 이하라서 같은 순간에 한꺼번에 나옵니다.', loc);
+        if (expandSpawn(sp).some(q => q.x < 0 || q.x > b.w || q.y < 0 || q.y > b.h)) add('warn', sw + ': 소환 위치가 판(' + b.w + '×' + b.h + ') 밖에 있습니다.', loc);
+        (sp.effects || []).forEach((e, q) => {
+          if (e.stack < 1) add('warn', sw + ': 상태 ' + (q + 1) + '의 스택은 1 이상이어야 합니다.', loc);
+          if (ctx && ctx.effects && e.effectDictNumber >= 0 && (!ctx.effects[e.effectDictNumber] || (e.effectName && ctx.effects[e.effectDictNumber].name !== e.effectName)))
+            add('warn', sw + ': 상태 \"' + (e.effectName || e.effectDictNumber) + '\"이 효과 DB의 번호와 맞지 않습니다.', loc);
+        });
+      });
     }
     if (box.kind === 2) validateStory(box.afterStory, { type:'story', box:bi, part:'after' }, where + ' 뒤 이야기', add);
   });
@@ -714,14 +754,36 @@ function sampleBook() {
           ln('', '문은 아직 닫혀 있었다.', ev(101), ev(105)) ] },
         entryFee:[{ itemDictNumber:0, amount:1 }], fixedRewardDef:1, firstClearRewardDef:2, firstThreeStarRewardDef:3 },
       { Title:'경비대 습격', subtitle:'전투', ID:'ch1_s2', statement:'경비대가 몰려온다. 전투만 진행한다.', imageAddress:'Story_Img_Ch1_S2', kind:1,
-        middleBattle:{ enemyBoss_DictNumb:11, myBoss_DictNumb:-1, w:20, h:10, battleType:1, starQuests:[{ type:1, param:90 }] },
+        middleBattle:{ enemyBoss_DictNumb:11, myBoss_DictNumb:-1, w:20, h:10, battleType:1, starQuests:[{ type:1, param:90 }],
+          spawnPlan:[{ dictNumber:12, unitName:'개', time:10, x:15, y:5, repeatCount:5, interval:8, stepY:1, effects:[{ effectDictNumber:-1, effectName:'공격력 강화', stack:2, duration:0 }] },
+                     { dictNumber:13, unitName:'칼든 개', displayName:'정예 칼든 개', time:45, x:17, y:3, level:30, memo:'중반 압박' }] },
         fixedRewardDef:1 },
       { Title:'에필로그', subtitle:'이야기만', ID:'ch1_s3', statement:'이야기만 진행한다.', imageAddress:'', kind:0,
         beforStory:{ Title:'에필로그', subtitle:'', ID:'', Lines:[ ln('', '그날 이후, 문은 한 번도 열리지 않았다.', ev(101)) ] } }
     ] });
 }
 
-return { CATS, DEFS, defById, defaultArgs, newEvent, newLine, newStory, newBattle, newBox, newBook,
+/* ---- 전투 소환 계획 (middleBattle.spawnPlan) ---- */
+const SPAWN_KEYS = ['dictNumber','unitName','displayName','team','level','time','x','y','repeatCount','interval','stepX','stepY','effects','memo'];
+const SPAWN_EFFECT_KEYS = ['effectDictNumber','effectName','stack','duration'];
+function normSpawn(raw) {
+  const c = canonicalize(raw, SPAWN_KEYS);
+  return Object.assign({}, c, { dictNumber: int(c.dictNumber, -1), unitName: str(c.unitName), displayName: str(c.displayName),
+    team: int(c.team, 1), level: Math.max(0, int(c.level, 1)), time: num(c.time, 0), x: num(c.x, 0), y: num(c.y, 0),
+    repeatCount: Math.max(1, int(c.repeatCount, 1)), interval: num(c.interval, 0), stepX: num(c.stepX, 0), stepY: num(c.stepY, 0),
+    effects: arr(c.effects).map(e => { const d = canonicalize(e, SPAWN_EFFECT_KEYS);
+      return Object.assign({}, d, { effectDictNumber: int(d.effectDictNumber, -1), effectName: str(d.effectName), stack: int(d.stack, 1), duration: num(d.duration, 0) }); }),
+    memo: str(c.memo) });
+}
+const newSpawn = () => normSpawn({});
+/* 반복 소환을 풀어서 [{ n, t, x, y }] 로 돌려준다. 예: time 30, interval 8, repeatCount 5 → 30·38·46·54·62초 */
+function expandSpawn(sp) {
+  const out = [], n = Math.max(1, Math.min(500, sp.repeatCount | 0));
+  for (let k = 0; k < n; k++) out.push({ n:k, t: sp.time + sp.interval * k, x: sp.x + sp.stepX * k, y: sp.y + sp.stepY * k });
+  return out;
+}
+
+return { CATS, DEFS, defById, defaultArgs, newEvent, newLine, newStory, newBattle, newBox, newBook, newSpawn, normSpawn, expandSpawn,
   normalizeBook, exportBook, editsFromEvents, richRuns, computeStage, resolveTextLine, validateBook, sampleBook, makeStore };
 })();
 </script>
@@ -1266,6 +1328,166 @@ function viewBox() {
     h('div', { class:'grid2' }, rewards.map(([k, label, help]) => fNum(box, k, label, { help }))));
 }
 
+
+/* ---- 전투 설계: 유닛 DB(바꿔 끼울 수 있음)와 시간별 소환 계획 ---- */
+const UDB = { units:[], effects:[], source:'' }, UDB_KEY = 'storyEditor.unitdb.v1';
+let UDB_READY = false;
+const s0 = v => (v == null ? '' : String(v));
+const fmtT = v => (Number.isInteger(v) ? String(v) : String(Math.round(v * 100) / 100));
+function udb() {
+  if (!UDB_READY) { UDB_READY = true; const r = lsGet(UDB_KEY); if (r && Array.isArray(r.units)) { UDB.units = r.units; UDB.effects = arr0(r.effects); UDB.source = s0(r.source); } }
+  return UDB;
+}
+function udbCtx() { const d = udb(); return d.units.length ? { units:d.units, effects:d.effects.length ? d.effects : null } : null; }
+function parseUnitDb(text, source) {
+  const j = JSON.parse(text), us = Array.isArray(j) ? j : (j && j.Dictionary_Units);
+  if (!Array.isArray(us)) throw new Error('{ "Dictionary_Units": [...] } 모양을 찾지 못했습니다.');
+  const es = Array.isArray(j) ? [] : arr0(j.Dictionary_Effects);
+  return { source,
+    units: us.map((u, i) => ({ i, name:s0(u && u.name), type:Number(u && u.type) || 0, rarity:Number(u && u.rarity) || 0, cost:Number(u && u.cost) || 0 })),
+    effects: es.map((e, i) => ({ i, name:s0(e && e.name), maxStack:Number(e && e.maxStack) || 0 })) };
+}
+/* DB가 바뀌어도 이름으로 도감 번호를 다시 찾아 이어 붙인다. 같은 이름이 여러 개면 원래 번호에 가장 가까운 것을 고른다. */
+function relinkBook(book, db) {
+  const r = { total:0, ok:0, moved:0, dup:0, missing:0, eMoved:0, eMissing:0 };
+  const find = (list, name, near) => { const c = list.filter(x => x.name === name); if (!c.length) return null; c.sort((a, b) => Math.abs(a.i - near) - Math.abs(b.i - near)); return { it:c[0], dup:c.length > 1 }; };
+  for (const box of book.Stories) {
+    const b = box.middleBattle; if (!b) continue;
+    for (const sp of arr0(b.spawnPlan)) {
+      r.total++;
+      const cur = db.units[sp.dictNumber];
+      if (cur && (!sp.unitName || cur.name === sp.unitName)) { if (!sp.unitName) sp.unitName = cur.name; r.ok++; }
+      else if (sp.unitName) { const f = find(db.units, sp.unitName, sp.dictNumber); if (!f) r.missing++; else { sp.dictNumber = f.it.i; r.moved++; if (f.dup) r.dup++; } }
+      else r.missing++;
+      if (!db.effects.length) continue;
+      for (const e of arr0(sp.effects)) {
+        const ce = db.effects[e.effectDictNumber];
+        if (ce && (!e.effectName || ce.name === e.effectName)) { if (!e.effectName) e.effectName = ce.name; }
+        else if (e.effectName) { const f = find(db.effects, e.effectName, e.effectDictNumber); if (f) { e.effectDictNumber = f.it.i; r.eMoved++; } else { e.effectDictNumber = -1; r.eMissing++; } }
+      }
+    }
+  }
+  return r;
+}
+function relinkMsg(r) {
+  if (!r.total) return '';
+  return ' 소환 ' + r.total + '개 중 ' + r.ok + '개 일치' + (r.moved ? ', ' + r.moved + '개 번호를 이름으로 다시 연결' : '') + (r.missing ? ', ' + r.missing + '개는 DB에서 못 찾음' : '') + (r.dup ? ' (같은 이름이 여러 개라 가까운 번호로 연결: ' + r.dup + '개)' : '') + '.';
+}
+function pickUnitDb() {
+  const inp = h('input', { type:'file', accept:'.json,application/json', style:'display:none' });
+  inp.onchange = async () => {
+    const f = inp.files[0]; if (!f) return;
+    try {
+      const d = parseUnitDb(await f.text(), f.name); udb();
+      UDB.units = d.units; UDB.effects = d.effects; UDB.source = d.source; lsSet(UDB_KEY, d);
+      const r = relinkBook(S.book, UDB); structural(true);
+      toast('유닛 DB를 불러왔습니다: 유닛 ' + d.units.length + '개, 효과 ' + d.effects.length + '개.' + relinkMsg(r), r.missing > 0);
+    } catch (e) { toast('유닛 DB를 읽지 못했습니다: ' + e.message, true); }
+  };
+  document.body.append(inp); inp.click(); setTimeout(() => inp.remove(), 60000);
+}
+function unitSearch(onPick, ph) {
+  const db = udb(), res = h('div', { class:'ures' });
+  const inp = h('input', { type:'search', placeholder:ph || '유닛 이름 검색', autocomplete:'off' });
+  const run = () => {
+    const q = inp.value.trim().toLowerCase(); res.replaceChildren();
+    if (!db.units.length) { res.append(h('div', { class:'fh' }, '유닛 DB를 먼저 불러오세요. (위의 \"유닛 DB 불러오기\")')); return; }
+    const hits = db.units.filter(u => u.name && (!q || u.name.toLowerCase().includes(q) || String(u.i) === q));
+    if (!hits.length) { res.append(h('div', { class:'fh' }, '검색 결과가 없습니다.')); return; }
+    hits.slice(0, 15).forEach(u => res.append(h('button', { type:'button', onmousedown:e => { e.preventDefault(); inp.value = ''; res.replaceChildren(); onPick(u); } },
+      h('span', null, '#' + u.i + ' ' + u.name), h('small', null, (u.type === 1 ? '타워' : u.type === 2 ? '보조타워' : '유닛') + (u.cost ? ' · 코스트 ' + u.cost : '')))));
+    if (hits.length > 15) res.append(h('div', { class:'fh' }, '…외 ' + (hits.length - 15) + '개. 더 입력해서 좁혀 보세요.'));
+  };
+  inp.oninput = run; inp.onfocus = run; inp.onblur = () => setTimeout(() => res.replaceChildren(), 150);
+  return h('div', { class:'usearch' }, inp, res);
+}
+const SP_OPEN = new WeakSet();
+const hueOf = sp => 'hsl(' + ((Math.max(0, sp.dictNumber) * 47) % 360) + ' 55% 46%)';
+function nf(obj, key, label, ch, o) {
+  o = o || {};
+  return h('label', { class:'f' }, h('span', { class:'fl' }, label),
+    h('input', { type:'number', step:o.step || 1, min:o.min, value:obj[key], oninput:e => { const v = parseFloat(e.target.value); if (!Number.isNaN(v)) { obj[key] = o.int === false ? v : Math.trunc(v); ch(); } } }),
+    o.help ? h('small', { class:'fh' }, o.help) : null);
+}
+function spawnCard(plan, sp, i, ctx) {
+  const db = udb(), card = h('div', { class:'sp' }), sum = h('span', { class:'sp-sum' }), link = h('small', { class:'fh', style:'display:block;margin:-4px 0 8px' }), times = h('small', { class:'fh', style:'display:block;margin:-2px 0 8px' });
+  const upd = () => {
+    const nm = sp.displayName || sp.unitName || (sp.dictNumber >= 0 ? '#' + sp.dictNumber : '(유닛 없음)');
+    const ef = sp.effects.map(e => (e.effectName || '#' + e.effectDictNumber) + (e.stack > 1 ? ' ×' + e.stack : '')).join(', ');
+    sum.replaceChildren(h('b', null, nm), ' · ' + fmtT(sp.time) + '초 · (' + fmtT(sp.x) + ', ' + fmtT(sp.y) + ')' + (ef ? ' · ' + ef : '') + (sp.repeatCount > 1 ? ' · ' + sp.repeatCount + '회 / ' + fmtT(sp.interval) + '초 간격' : ''));
+    card.style.setProperty('--hue', hueOf(sp));
+    const u = db.units[sp.dictNumber];
+    link.textContent = !db.units.length ? '유닛 DB가 없어서 번호와 이름만 저장됩니다.' : sp.dictNumber < 0 ? '유닛을 검색해서 고르세요.' : !u ? 'DB에 도감 번호 ' + sp.dictNumber + '가 없습니다.'
+      : (sp.unitName && u.name !== sp.unitName) ? 'DB의 #' + u.i + '는 \"' + u.name + '\"입니다. (저장된 이름 \"' + sp.unitName + '\" — \"이름으로 다시 연결\"로 맞추세요)' : 'DB와 일치: #' + u.i + ' ' + u.name;
+    const ex = Core.expandSpawn(sp);
+    times.textContent = '소환 시각: ' + ex.slice(0, 12).map(q => fmtT(q.t)).join(', ') + (ex.length > 12 ? ' …' : '') + '초 (총 ' + ex.length + '마리)';
+  };
+  const ch = () => { touch(); upd(); ctx.draw(); };
+  const body = h('div', { class:'sp-b' });
+  const setUnit = u => { sp.dictNumber = u.i; sp.unitName = u.name; ch(); numInp.value = u.i; };
+  const numInp = h('input', { type:'number', value:sp.dictNumber, oninput:e => { const v = parseInt(e.target.value, 10); if (Number.isNaN(v)) return; sp.dictNumber = v; const u = db.units[v]; if (u) sp.unitName = u.name; ch(); } });
+  const effRows = sp.effects.map((e, k) => h('div', { class:'row' },
+    h('input', { class:'grow', type:'text', list:'dlEff', placeholder:'상태 이름 (DB에서 고르거나 직접 입력)', value:e.effectName, oninput:ev => { e.effectName = ev.target.value; const f = db.effects.find(x => x.name === e.effectName); e.effectDictNumber = f ? f.i : -1; ch(); } }),
+    h('input', { type:'number', style:'width:76px', title:'스택', min:1, value:e.stack, oninput:ev => { const v = parseInt(ev.target.value, 10); if (!Number.isNaN(v)) { e.stack = v; ch(); } } }),
+    h('input', { type:'number', style:'width:92px', title:'지속 시간(초), 0이면 계속', min:0, step:0.5, value:e.duration, oninput:ev => { const v = parseFloat(ev.target.value); if (!Number.isNaN(v)) { e.duration = v; ch(); } } }),
+    h('button', { class:'btn sm danger', onclick:() => { sp.effects.splice(k, 1); structural(true); } }, '삭제')));
+  body.append(
+    h('div', { class:'grid2' }, h('div', { class:'f' }, h('span', { class:'fl' }, '유닛 (이름으로 검색)'), unitSearch(setUnit)), h('label', { class:'f' }, h('span', { class:'fl' }, '도감 번호'), numInp)), link,
+    h('div', { class:'grid2' }, fText(sp, 'displayName', '소환될 때 표시 이름', { help:'비워 두면 DB의 이름을 씁니다.', after:ch }), nf(sp, 'level', '레벨', ch, { min:0 })),
+    h('div', { class:'g3' }, nf(sp, 'time', '소환 시간 (초)', ch, { step:0.5, int:false, min:0 }), nf(sp, 'x', '위치 X', ch, { step:0.5, int:false }), nf(sp, 'y', '위치 Y', ch, { step:0.5, int:false })),
+    h('div', { class:'f' }, h('span', { class:'fl' }, '편 (적 / 아군)'), selectEl([['1', '적'], ['0', '아군']], String(sp.team), v => { sp.team = parseInt(v, 10); ch(); })),
+    h('div', { class:'sec', style:'margin-top:10px' }, '반복 소환'),
+    h('div', { class:'g4' }, nf(sp, 'repeatCount', '총 소환 횟수', ch, { min:1, help:'처음 한 번을 포함' }), nf(sp, 'interval', '간격 (초)', ch, { step:0.5, int:false, min:0 }), nf(sp, 'stepX', '회마다 X 이동', ch, { step:0.5, int:false }), nf(sp, 'stepY', '회마다 Y 이동', ch, { step:0.5, int:false })), times,
+    h('div', { class:'sec', style:'margin-top:10px' }, '소환될 때 부여할 상태'),
+    effRows.length ? h('div', { class:'fh', style:'margin:0 0 4px' }, '상태 이름 · 스택 · 지속 시간(초, 0이면 계속)') : h('div', { class:'fh', style:'margin-bottom:6px' }, '부여할 상태가 없습니다.'),
+    ...effRows, h('button', { class:'btn sm', onclick:() => { sp.effects.push({ effectDictNumber:-1, effectName:'', stack:1, duration:0 }); structural(true); } }, '＋ 상태 추가'),
+    h('div', { style:'height:10px' }), fText(sp, 'memo', '메모 (게임에는 영향 없음)', { after:ch }));
+  const toggle = () => { if (SP_OPEN.has(sp)) SP_OPEN.delete(sp); else SP_OPEN.add(sp); body.hidden = !SP_OPEN.has(sp); };
+  const stop = fn => e => { e.stopPropagation(); fn(); };
+  const move = d => { const j = i + d; if (j < 0 || j >= plan.length) return; [plan[i], plan[j]] = [plan[j], plan[i]]; structural(true); };
+  card.append(h('div', { class:'sp-h', onclick:toggle }, h('span', { class:'fl', style:'margin:0;width:1.6em' }, String(i + 1)), sum,
+    h('button', { class:'btn ghost', title:'위로', onclick:stop(() => move(-1)) }, '↑'), h('button', { class:'btn ghost', title:'아래로', onclick:stop(() => move(1)) }, '↓'),
+    h('button', { class:'btn ghost', title:'복제', onclick:stop(() => { const c = JSON.parse(JSON.stringify(sp)); plan.splice(i + 1, 0, c); SP_OPEN.add(c); structural(true); }) }, '복제'),
+    h('button', { class:'btn ghost', title:'삭제', onclick:stop(() => { plan.splice(i, 1); structural(true); }) }, '삭제')), body);
+  body.hidden = !SP_OPEN.has(sp); upd();
+  return card;
+}
+function spawnPlanSection(b) {
+  if (!Array.isArray(b.spawnPlan)) b.spawnPlan = [];
+  const db = udb(), plan = b.spawnPlan, tl = h('div', { class:'tl' }), bv = h('div', { class:'bdv' }), stat = h('small', { class:'fh', style:'display:block' });
+  const nameOf = sp => sp.displayName || sp.unitName || (sp.dictNumber >= 0 ? '#' + sp.dictNumber : '(유닛 없음)');
+  const draw = () => {
+    const items = plan.map(sp => ({ sp, ex:Core.expandSpawn(sp) })), all = items.flatMap(x => x.ex);
+    const last = all.length ? Math.max(...all.map(q => q.t)) : 0, T = Math.max(100, Math.ceil(last / 10) * 10);
+    const ticks = []; for (let k = 0; k <= 10; k++) ticks.push(h('span', { style:'left:' + (k * 10) + '%' }, fmtT(T * k / 10)));
+    tl.replaceChildren(h('div', { class:'tl-l' }, h('span', { class:'tl-n' }, '시간(초)'), h('div', { class:'tl-t tl-ax' }, ticks)),
+      ...items.map(({ sp, ex }) => h('div', { class:'tl-l' }, h('span', { class:'tl-n', title:nameOf(sp) }, nameOf(sp)),
+        h('div', { class:'tl-t' }, ex.map(q => h('i', { class:'tl-m', title:nameOf(sp) + ' · ' + fmtT(q.t) + '초 · (' + fmtT(q.x) + ', ' + fmtT(q.y) + ')', style:'left:' + (q.t / T * 100) + '%;background:' + hueOf(sp) }))))));
+    const W = Math.max(1, b.w), H2 = Math.max(1, b.h);
+    bv.style.aspectRatio = W + ' / ' + H2; bv.style.backgroundSize = (100 / W) + '% ' + (100 / H2) + '%';
+    const dots = [];
+    items.forEach(({ sp, ex }) => ex.forEach(q => dots.push(h('i', { class:(q.x < 0 || q.x > W || q.y < 0 || q.y > H2) ? 'out' : '', title:nameOf(sp) + ' · ' + fmtT(q.t) + '초', style:'left:' + clamp(q.x / W, 0, 1) * 100 + '%;bottom:' + clamp(q.y / H2, 0, 1) * 100 + '%;background:' + hueOf(sp) }))));
+    bv.replaceChildren(h('b', { class:'me', title:'내 장군 (1, h/2)', style:'left:' + (1 / W * 100) + '%;bottom:50%' }, '내'), h('b', { class:'op', title:'적 장군 (w-1, h/2)', style:'left:' + ((W - 1) / W * 100) + '%;bottom:50%' }, '적'), dots);
+    stat.textContent = plan.length ? '소환 항목 ' + plan.length + '개 → 실제 소환 ' + all.length + '마리, 마지막 소환 ' + fmtT(last) + '초. 판은 ' + W + '×' + H2 + ' (왼쪽 아래가 0,0)이고, 장군 위치는 게임 코드의 (1, h/2)와 (w-1, h/2)를 따랐습니다.' : '';
+  };
+  const cards = plan.map((sp, i) => spawnCard(plan, sp, i, { draw }));
+  const add = u => { const sp = Core.newSpawn(); if (u) { sp.dictNumber = u.i; sp.unitName = u.name; } sp.time = plan.length ? Math.max(...plan.map(x => x.time)) + 10 : 10; plan.push(sp); SP_OPEN.add(sp); structural(true); };
+  const dbbar = h('div', { class:'dbbar' },
+    h('span', { class:'fh', style:'margin:0;flex:1;min-width:180px' }, db.units.length ? '유닛 DB: 유닛 ' + db.units.length + '개 · 효과 ' + db.effects.length + '개' + (db.source ? ' (' + db.source + ')' : '') : '유닛 DB가 없습니다. 불러오면 이름으로 검색할 수 있습니다.'),
+    h('button', { class:'btn sm', onclick:pickUnitDb, title:'{ \"Dictionary_Units\": [...], \"Dictionary_Effects\": [...] } JSON' }, '유닛 DB 불러오기'),
+    db.units.length ? h('button', { class:'btn sm', title:'저장된 유닛·상태 이름으로 DB의 도감 번호를 다시 찾아 연결합니다', onclick:() => { const r = relinkBook(S.book, db); structural(true); toast('다시 연결했습니다.' + relinkMsg(r), r.missing > 0); } }, '이름으로 다시 연결') : null,
+    db.units.length ? h('button', { class:'btn sm ghost', onclick:() => { UDB.units = []; UDB.effects = []; UDB.source = ''; try { localStorage.removeItem(UDB_KEY); } catch (e) { /* 무시 */ } structural(true); } }, 'DB 지우기') : null);
+  draw();
+  return h('div', null, h('div', { class:'sec' }, '시간별 소환 계획'),
+    h('p', { class:'fh', style:'margin-top:-4px' }, '전투 시작부터 지난 시간(초)에 맞춰 유닛을 소환합니다. 예) 고양이 · 30초 · (0, 0) · 공격력 강화. 저장될 때 도감 번호와 유닛 이름을 함께 기록하므로, 유닛 DB를 바꿔도 이름으로 다시 연결할 수 있습니다.'),
+    dbbar, h('datalist', { id:'dlEff' }, db.effects.filter(e => e.name).map(e => h('option', { value:e.name }))),
+    h('div', { class:'f' }, h('span', { class:'fl' }, '유닛 이름으로 검색해서 소환 추가'), unitSearch(add, '이름을 입력하면 목록이 나옵니다')),
+    plan.length ? [tl, bv, stat] : h('div', { class:'fh', style:'margin-bottom:8px' }, '아직 소환 계획이 없습니다.'),
+    h('div', { style:'height:8px' }), cards,
+    h('div', { class:'row' }, h('button', { class:'btn sm', onclick:() => add(null) }, '＋ 빈 소환 추가'),
+      h('button', { class:'btn sm', onclick:() => { plan.sort((a, c) => a.time - c.time); structural(true); } }, '시간순 정렬')));
+}
+
 function viewBattle() {
   const box = curBox(), b = box.middleBattle, qn = ['장군 체력 이상 (%)', '시간 이내 (초)', '코스트 이하', '사용 등급 이하'];
   const err = h('div', { class:'err' });
@@ -1282,6 +1504,7 @@ function viewBattle() {
       h('div', { class:'grow' }, selectEl(qn.map((l, k) => [String(k), l]), String(q.type), v => { q.type = parseInt(v, 10); touch(); })),
       h('input', { type:'number', style:'width:90px', value:q.param, oninput:e => { const v = parseFloat(e.target.value); if (!Number.isNaN(v)) { q.param = v; touch(); } } })],
       () => { if (b.starQuests.length < 3) b.starQuests.push({ type:0, param:1 }); else toast('별 조건은 3개까지만 쓰입니다.'); }, '＋ 별 조건 추가', '별 조건이 없습니다. 승리하면 별 1개만 받습니다.'),
+    spawnPlanSection(b),
     h('div', { class:'sec' }, '적 파티 (고급)'), party, err);
 }
 
@@ -1514,7 +1737,7 @@ function renderPreview() {
   const st = curStory();
   if (S.view.type === 'battle' && curBox()) {
     const bt = curBox().middleBattle; stopBgm();
-    stage.replaceChildren(h('div', { class:'bgl' }, h('div', null, h('small', null, '전투 구간 · 에디터에서는 재생하지 않습니다'), h('b', null, '적 장군 도감 #' + bt.enemyBoss_DictNumb))));
+    stage.replaceChildren(h('div', { class:'bgl' }, h('div', null, h('small', null, '전투 구간 · 에디터에서는 재생하지 않습니다'), h('b', null, '적 장군 도감 #' + bt.enemyBoss_DictNumb), h('small', null, arr0(bt.spawnPlan).length ? '시간별 소환 ' + arr0(bt.spawnPlan).length + '개' : ''))));
     info.replaceChildren(); $('#pPos').textContent = ''; $('#pPrev').disabled = true; $('#pNext').disabled = true; return;
   }
   if (!st || !st.Lines.length) {
@@ -1572,7 +1795,7 @@ function goTo(loc) {
 }
 function renderIssues() {
   const list = $('#issueList'); if (!list) return;
-  const issues = Core.validateBook(S.book); H.issues = issues;
+  const issues = Core.validateBook(S.book, udbCtx()); H.issues = issues;
   const e = issues.filter(i => i.level === 'error').length, w = issues.filter(i => i.level === 'warn').length;
   const b = $('#issueBadge'); b.textContent = e + w; b.className = 'badge' + (e ? ' e' : w ? ' w' : '');
   $('#issueBadge2').textContent = issues.length;
@@ -1638,7 +1861,7 @@ function boot() {
   toast(restored ? '이전 작업을 복원했습니다. 기록 ' + H.stack.length + '개가 이어졌습니다. 새로 시작하려면 "새 책"을 누르세요.' : '샘플 책을 열었습니다. 대사를 눌러 보거나 JSON을 가져오세요.');
 }
 
-window.StoryEditor = { state:S, history:H, settings:SET, backupState:BK, file:F, saveHistoryNow, loadHistory, loadBackups, makeBackup, restoreBackup, deleteBackup, openHistory, openBackups, jumpTo, saveToFile, openFromFile, summarize, diffText, renderAll, setView, structural, touch, undo, redo, commitNow, selectLine, stepLine, toggleTyping, stopTyping, playAll, nextStory, stopPlayback, assets:Assets, applyImport, openExport, openImport, goTo, renderIssues };
+window.StoryEditor = { state:S, history:H, settings:SET, backupState:BK, file:F, saveHistoryNow, loadHistory, loadBackups, makeBackup, restoreBackup, deleteBackup, openHistory, openBackups, jumpTo, saveToFile, openFromFile, summarize, diffText, renderAll, setView, structural, touch, undo, redo, commitNow, selectLine, stepLine, toggleTyping, stopTyping, relinkBook, parseUnitDb, udb, playAll, nextStory, stopPlayback, assets:Assets, applyImport, openExport, openImport, goTo, renderIssues };
 boot();
 })();
 </script>
