@@ -1,0 +1,1993 @@
+﻿{
+  "Dictionary_Units": [
+    {
+      "name": "이름",
+      "statement": "설명(간단히)",
+      "protrait": "Assets/ResorceFile/Battle/Sprite/Unit/TestRobot/HeroSkin 1/HeroSkin_HighRes_Attack_Punch/0.png",
+      "rarity": 0,
+      "ma": 100,
+      "fa": 100,
+      "md": 100,
+      "fd": 100,
+      "hp": 2000,
+      "type": 0,
+      "position": 0,
+      "critRate": 20,
+      "critDmg": 10,
+      "cost": 0,
+      "moveSpeed": 10,
+      "size": 3,
+      "objectsize": 0,
+      "prefab": "Assets/ResorceFile/Battle/Sprite/Unit/TestRobot/TestRobot_ByDouglasAvila.prefab",
+      "UIHight": 0,
+      "skills": [
+        {
+          "name": "거인 사냥",
+          "statement": "공격 시, 사거리 내의 현재 생명력이 가장 높은 적을 우선적으로 타격합니다.",
+          "protrait": "",
+          "function": [],
+          "grade": 0,
+          "MaxCooltimeTick": 0,
+          "range": 0
+        },
+        {
+          "name": "영혼 수확",
+          "statement": "적 단일 대상에게 마법 피해를 입힙니다. 대상에게 [공포]효과가 있을 시 추가 마법 피해를 입힙니다.",
+          "protrait": "",
+          "function": [
+            {
+              "method": 101,
+              "i": null,
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 701,
+              "i": null,
+              "f": null,
+              "s": [
+                "Sashin_CommonAttack1"
+              ],
+              "st": null
+            },
+            {
+              "method": 901,
+              "i": [
+                18
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 301,
+              "i": null,
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 403,
+              "i": [
+                200
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 901,
+              "i": [
+                42
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 501,
+              "i": null,
+              "f": null,
+              "s": null,
+              "st": null
+            }
+          ],
+          "grade": 1,
+          "MaxCooltimeTick": 1,
+          "range": 1
+        },
+        {
+          "name": "죽음의 공포",
+          "statement": "적 단일 대상에게 마법 피해를 입히고, 1초간 [공포]효과를 부여하고, [영혼의 상흔]을 1스택 부여합니다.",
+          "protrait": "",
+          "function": [
+            {
+              "method": 101,
+              "i": null,
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 701,
+              "i": null,
+              "f": null,
+              "s": [
+                "Sashin_CommonAttack1"
+              ],
+              "st": null
+            },
+            {
+              "method": 901,
+              "i": [
+                18
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 301,
+              "i": null,
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 403,
+              "i": [
+                200
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 901,
+              "i": [
+                42
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            }
+          ],
+          "grade": 2,
+          "MaxCooltimeTick": 15,
+          "range": 5
+        },
+        {
+          "name": "영혼 집행",
+          "statement": "적 단일 대상에게 마법 피해를 입히고, 대상에게 부여되어있는 [영혼의 상흔]효과 1스택 당 최대체력의 25%의 마법 피해를 추가로 가합니다.",
+          "protrait": "",
+          "function": [
+            {
+              "method": 101,
+              "i": null,
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 701,
+              "i": null,
+              "f": null,
+              "s": [
+                "Sashin_CommonAttack1"
+              ],
+              "st": null
+            },
+            {
+              "method": 901,
+              "i": [
+                18
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 301,
+              "i": null,
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 403,
+              "i": [
+                200
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 901,
+              "i": [
+                42
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            }
+          ],
+          "grade": 3,
+          "MaxCooltimeTick": 200,
+          "range": 10
+        }
+      ],
+      "relativeposition_obj_x": 0,
+      "relativeposition_obj_y": 0,
+      "relativepoition_UI_y": 0,
+      "card_img_position_x": 0,
+      "card_img_position_y": 0,
+      "card_img_scale_x": 100,
+      "card_img_scale_y": 100
+    },
+    {
+      "name": "로즈",
+      "statement": "평화로운 나날을 보내던 로즈는, 어느날 크로닉 제국의 국제법을 어긴 침략에 당해 가족을 잃었습니다. 이후 로즈는 다친 사지로 중간 초소에 기어가 제임스에게 거두어들여졌습니다. 미나는 제임스에게 주어온 고철을 주었고, 제임스는 그녀에게 의수를 만들어 주었습니다. 희미해져가는 예전 가족의 기억을 간직한 채, 미나는 국경으로 고철을 주으러 갑니다.",
+      "protrait": "주소가지정되지않음",
+      "rarity": 0,
+      "ma": 0,
+      "fa": 200,
+      "md": 0,
+      "fd": 5,
+      "hp": 3000,
+      "type": 0,
+      "position": 1,
+      "critRate": 80,
+      "critDmg": 40,
+      "cost": 0,
+      "moveSpeed": 7,
+      "size": 2,
+      "objectsize": 0,
+      "prefab": "주소가지정되지않음",
+      "UIHight": 0,
+      "skills": [
+        {
+          "name": "거인 사냥",
+          "statement": "공격 시, 사거리 내의 현재 생명력이 가장 높은 적을 우선적으로 타격합니다.",
+          "protrait": "",
+          "function": [],
+          "grade": 0,
+          "MaxCooltimeTick": 0,
+          "range": 0
+        },
+        {
+          "name": "영혼 수확",
+          "statement": "적 단일 대상에게 마법 피해를 입힙니다. 대상에게 [공포]효과가 있을 시 추가 마법 피해를 입힙니다.",
+          "protrait": "",
+          "function": [
+            {
+              "method": 101,
+              "i": null,
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 701,
+              "i": null,
+              "f": null,
+              "s": [
+                "Sashin_CommonAttack1"
+              ],
+              "st": null
+            },
+            {
+              "method": 901,
+              "i": [
+                18
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 301,
+              "i": null,
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 403,
+              "i": [
+                200
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 901,
+              "i": [
+                42
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 501,
+              "i": null,
+              "f": null,
+              "s": null,
+              "st": null
+            }
+          ],
+          "grade": 1,
+          "MaxCooltimeTick": 1,
+          "range": 1
+        },
+        {
+          "name": "죽음의 공포",
+          "statement": "적 단일 대상에게 마법 피해를 입히고, 1초간 [공포]효과를 부여하고, [영혼의 상흔]을 1스택 부여합니다.",
+          "protrait": "",
+          "function": [
+            {
+              "method": 101,
+              "i": null,
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 701,
+              "i": null,
+              "f": null,
+              "s": [
+                "Sashin_CommonAttack1"
+              ],
+              "st": null
+            },
+            {
+              "method": 901,
+              "i": [
+                18
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 301,
+              "i": null,
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 403,
+              "i": [
+                200
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 901,
+              "i": [
+                42
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            }
+          ],
+          "grade": 2,
+          "MaxCooltimeTick": 15,
+          "range": 5
+        },
+        {
+          "name": "영혼 집행",
+          "statement": "적 단일 대상에게 마법 피해를 입히고, 대상에게 부여되어있는 [영혼의 상흔]효과 1스택 당 최대체력의 25%의 마법 피해를 추가로 가합니다.",
+          "protrait": "",
+          "function": [
+            {
+              "method": 101,
+              "i": null,
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 701,
+              "i": null,
+              "f": null,
+              "s": [
+                "Sashin_CommonAttack1"
+              ],
+              "st": null
+            },
+            {
+              "method": 901,
+              "i": [
+                18
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 301,
+              "i": null,
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 403,
+              "i": [
+                200
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 901,
+              "i": [
+                42
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            }
+          ],
+          "grade": 3,
+          "MaxCooltimeTick": 200,
+          "range": 10
+        }
+      ],
+      "relativeposition_obj_x": 0,
+      "relativeposition_obj_y": 0,
+      "relativepoition_UI_y": 0,
+      "card_img_position_x": 0,
+      "card_img_position_y": 0,
+      "card_img_scale_x": 100,
+      "card_img_scale_y": 100
+    },
+    {
+      "name": "메리",
+      "statement": "지하미궁 헥사곤의 심층, 그 어떠한 빛도 닿지 않는 공간에서도 살아가는 존재들이 있다. 또한, 그것들의 생명을 앗아가는 것 또한 존재한다. 그중 하나인 강산성 용액의 웅덩이는 조금이라도 방심한 자의 다리를 붙들고 끝내 돌려주지 않는다. 그러나 이러한 산성 용액은 생명을 앗아가기만 하는 것은 아니다. 매우 때때로, 산성에 약한 내성이 있는 짐승들을 녹여 합치기도 한다. 그렇게 생겨나는 존재를 인류는 '합성체'라 부르며, 이들은 합쳐진 만큼에 비례하는 가공할 힘을 특징으로 한다. 반면 지능에 대해서는 원래 짐승이였던 것도 있고, 또한 통제 체계간에 충돌이 일어나는지라 지능은 높지 않다는 것이 세간의 인식이나, 합성체가 생성되는 그 휘귀한 경우 중에서도 고지능의 개체가 그 지능을 보전한채로 키메라가 되는 경우 또한 있다.",
+      "protrait": "주소가지정되지않음",
+      "rarity": 0,
+      "ma": 75,
+      "fa": 150,
+      "md": 15,
+      "fd": 35,
+      "hp": 8500,
+      "type": 0,
+      "position": 1,
+      "critRate": 40,
+      "critDmg": 5,
+      "cost": 0,
+      "moveSpeed": 4,
+      "size": 3,
+      "objectsize": 0,
+      "prefab": "주소가지정되지않음",
+      "UIHight": 0,
+      "skills": null,
+      "relativeposition_obj_x": 0,
+      "relativeposition_obj_y": 0,
+      "relativepoition_UI_y": 0,
+      "card_img_position_x": 0,
+      "card_img_position_y": 0,
+      "card_img_scale_x": 100,
+      "card_img_scale_y": 100
+    },
+    {
+      "name": "브리짓",
+      "statement": "마법은 생명체에게 주어진 기적으로서, 이 세상에서 살아가는 데에 중요한 것 입니다. 반면 그에 대한 재능은 천차만별으로, 같은 종 내에서도 큰 차이가 존재할 수 있습니다. 브리짓은 인간임에도 용족을 가뿐히 능가하는 마법 저항력을 지녔습니다. 그녀는 이 재능을 살려 미궁 탐사를 업으로 삼았고, 마법에 버틸 수 있는 재능은 휘귀했기에 많은 탐험가들이 그녀를 찾았습니다. 그러나 그 재능은 축복인 동시에 저주이기도 했습니다. 마법 저항으로 방어하지 못한 물리적 상처들은 마법 치료가 통하지 않아 값비싼 약재를 통한 치료 방식을 통해 치료해야 했고, 이는 다리에 치명적인 상처를 입은 사건에서 크게 두드러졌습니다. 다리를 다쳐 잘 걷지 못하게 된 그녀는 미궁에 들어갈 수도 없고, 그렇다고 다른 일을 할 수 있지도 않았습니다. 그렇게 상처가 악화되어가던 와중, 그녀는 버나드를 만납니다. 버나드는 투자의 일환이라 말하며, 자신의 파티에 들어오면 약재를 주겠다고 했습니다. 이 제안을 수락한 브리짓은 강력한 마법 저항력을 내세워 마법에 대해서만은 타의 추종을 불허하는 수비수가 되었습니다.",
+      "protrait": "주소가지정되지않음",
+      "rarity": 0,
+      "ma": 150,
+      "fa": 100,
+      "md": 10000,
+      "fd": 15,
+      "hp": 6500,
+      "type": 1,
+      "position": 0,
+      "critRate": 20,
+      "critDmg": 15,
+      "cost": 0,
+      "moveSpeed": 5,
+      "size": 3,
+      "objectsize": 0,
+      "prefab": "주소가지정되지않음",
+      "UIHight": 0,
+      "skills": null,
+      "relativeposition_obj_x": 0,
+      "relativeposition_obj_y": 0,
+      "relativepoition_UI_y": 0,
+      "card_img_position_x": 0,
+      "card_img_position_y": 0,
+      "card_img_scale_x": 100,
+      "card_img_scale_y": 100
+    },
+    {
+      "name": "사신",
+      "statement": "전장에서 죽었음. 이름 부르면 상대 영혼이 튀어나옴. 공포로 진영을 붕괴시키고 영혼 상태로 마법피해 줌.",
+      "protrait": "Battle_Unit_Portrait_SaShin",
+      "rarity": 2,
+      "ma": 250,
+      "fa": 50,
+      "md": 50,
+      "fd": 200,
+      "hp": 1500,
+      "type": 0,
+      "position": 0,
+      "critRate": 20,
+      "critDmg": 20,
+      "cost": 0,
+      "moveSpeed": 3,
+      "size": 4,
+      "objectsize": 0,
+      "prefab": "Battle_Unit_GO_SaShin",
+      "UIHight": 400,
+      "skills": [
+        {
+          "name": "거인 사냥",
+          "statement": "공격 시, 사거리 내의 현재 생명력이 가장 높은 적을 우선적으로 타격합니다.",
+          "protrait": "",
+          "function": [],
+          "grade": 0,
+          "MaxCooltimeTick": 0,
+          "range": 0
+        },
+        {
+          "name": "영혼 수확",
+          "statement": "적 단일 대상에게 마법 피해를 입힙니다. 대상에게 [공포]효과가 있을 시 추가 마법 피해를 입힙니다.",
+          "protrait": "",
+          "function": [
+            {
+              "method": 101,
+              "i": null,
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 701,
+              "i": null,
+              "f": null,
+              "s": [
+                "Sashin_CommonAttack1"
+              ],
+              "st": null
+            },
+            {
+              "method": 901,
+              "i": [
+                18
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 301,
+              "i": null,
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 403,
+              "i": [
+                200
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 901,
+              "i": [
+                42
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 501,
+              "i": null,
+              "f": null,
+              "s": null,
+              "st": null
+            }
+          ],
+          "grade": 1,
+          "MaxCooltimeTick": 1,
+          "range": 1
+        },
+        {
+          "name": "죽음의 공포",
+          "statement": "적 단일 대상에게 마법 피해를 입히고, 1초간 [공포]효과를 부여하고, [영혼의 상흔]을 1스택 부여합니다.",
+          "protrait": "",
+          "function": [
+            {
+              "method": 101,
+              "i": null,
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 701,
+              "i": null,
+              "f": null,
+              "s": [
+                "Sashin_CommonAttack1"
+              ],
+              "st": null
+            },
+            {
+              "method": 901,
+              "i": [
+                18
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 301,
+              "i": null,
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 403,
+              "i": [
+                200
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 901,
+              "i": [
+                42
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            }
+          ],
+          "grade": 2,
+          "MaxCooltimeTick": 15,
+          "range": 5
+        },
+        {
+          "name": "영혼 집행",
+          "statement": "적 단일 대상에게 마법 피해를 입히고, 대상에게 부여되어있는 [영혼의 상흔]효과 1스택 당 최대체력의 25%의 마법 피해를 추가로 가합니다.",
+          "protrait": "",
+          "function": [
+            {
+              "method": 101,
+              "i": null,
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 701,
+              "i": null,
+              "f": null,
+              "s": [
+                "Sashin_CommonAttack1"
+              ],
+              "st": null
+            },
+            {
+              "method": 901,
+              "i": [
+                18
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 301,
+              "i": null,
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 403,
+              "i": [
+                200
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 901,
+              "i": [
+                42
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            }
+          ],
+          "grade": 3,
+          "MaxCooltimeTick": 200,
+          "range": 10
+        }
+      ],
+      "relativeposition_obj_x": 0,
+      "relativeposition_obj_y": 0,
+      "relativepoition_UI_y": 0,
+      "card_img_position_x": -50,
+      "card_img_position_y": -1200,
+      "card_img_scale_x": 40,
+      "card_img_scale_y": 40
+    },
+    {
+      "name": "아이기스",
+      "statement": "1세대 차원함선이였던 아이기스는 차원이동을 통해 다양한 전략을 구사할 수 있도록 했습니다. 그러나 이후 신종 차원함선들의 등장으로 폐기가 결정되었습니다. 그러나 아이기스의 폐기를 아쉬워한 어떤 선원에 의해 아이기스는 새 기체로 옮겨가게 되었습니다.",
+      "protrait": "주소가지정되지않음",
+      "rarity": 0,
+      "ma": 0,
+      "fa": 250,
+      "md": 0,
+      "fd": 10,
+      "hp": 1500,
+      "type": 0,
+      "position": 0,
+      "critRate": 40,
+      "critDmg": 0,
+      "cost": 0,
+      "moveSpeed": 5,
+      "size": 3,
+      "objectsize": 0,
+      "prefab": "주소가지정되지않음",
+      "UIHight": 0,
+      "skills": null,
+      "relativeposition_obj_x": 0,
+      "relativeposition_obj_y": 0,
+      "relativepoition_UI_y": 0,
+      "card_img_position_x": 0,
+      "card_img_position_y": 0,
+      "card_img_scale_x": 100,
+      "card_img_scale_y": 100
+    },
+    {
+      "name": "아인",
+      "statement": "아인은 초재생 앰플의 첫번째 실험체입니다. 당시 불완전한 기술로는 완전한 생체화를 이룰 수 없어서 상당한 부위가 기계부품으로 대체되었습니다.",
+      "protrait": "주소가지정되지않음",
+      "rarity": 0,
+      "ma": 0,
+      "fa": 0,
+      "md": 0,
+      "fd": 0,
+      "hp": 0,
+      "type": 0,
+      "position": 0,
+      "critRate": 0,
+      "critDmg": 0,
+      "cost": 0,
+      "moveSpeed": 0,
+      "size": 0,
+      "objectsize": 0,
+      "prefab": "주소가지정되지않음",
+      "UIHight": 0,
+      "skills": null,
+      "relativeposition_obj_x": 0,
+      "relativeposition_obj_y": 0,
+      "relativepoition_UI_y": 0,
+      "card_img_position_x": 0,
+      "card_img_position_y": 0,
+      "card_img_scale_x": 100,
+      "card_img_scale_y": 100
+    },
+    {
+      "name": "첸",
+      "statement": "첸은 초재생 앰플의 10번째 실험체 입니다. 반복된 실험으로 연구소는 첸을 기계부품을 이용하지 않고 완전생체화에 성공했습니다.",
+      "protrait": "주소가지정되지않음",
+      "rarity": 0,
+      "ma": 0,
+      "fa": 0,
+      "md": 0,
+      "fd": 0,
+      "hp": 0,
+      "type": 0,
+      "position": 0,
+      "critRate": 0,
+      "critDmg": 0,
+      "cost": 0,
+      "moveSpeed": 0,
+      "size": 0,
+      "objectsize": 0,
+      "prefab": "주소가지정되지않음",
+      "UIHight": 0,
+      "skills": null,
+      "relativeposition_obj_x": 0,
+      "relativeposition_obj_y": 0,
+      "relativepoition_UI_y": 0,
+      "card_img_position_x": 0,
+      "card_img_position_y": 0,
+      "card_img_scale_x": 100,
+      "card_img_scale_y": 100
+    },
+    {
+      "name": "파울라",
+      "statement": "과거 연구소의 말단이였던 파울라는 제국 붕괴의 날 연구소에서 어떤 실험들이 행해졌는지 알아냈습니다. 이에 참회하기 위해 나름의 방법으로 연구소를 청산하고, 이후 온 몸을 받쳐 알아채주지 못한 억울한 영혼들을 지원합니다.",
+      "protrait": "주소가지정되지않음",
+      "rarity": 0,
+      "ma": 0,
+      "fa": 0,
+      "md": 0,
+      "fd": 0,
+      "hp": 0,
+      "type": 0,
+      "position": 0,
+      "critRate": 0,
+      "critDmg": 0,
+      "cost": 0,
+      "moveSpeed": 0,
+      "size": 0,
+      "objectsize": 0,
+      "prefab": "주소가지정되지않음",
+      "UIHight": 0,
+      "skills": null,
+      "relativeposition_obj_x": 0,
+      "relativeposition_obj_y": 0,
+      "relativepoition_UI_y": 0,
+      "card_img_position_x": 0,
+      "card_img_position_y": 0,
+      "card_img_scale_x": 100,
+      "card_img_scale_y": 100
+    },
+    {
+      "name": "모네",
+      "statement": "모네는 종종 받은 장비를 부숴먹습니다.",
+      "protrait": "주소가지정되지않음",
+      "rarity": 0,
+      "ma": 0,
+      "fa": 0,
+      "md": 0,
+      "fd": 0,
+      "hp": 0,
+      "type": 0,
+      "position": 0,
+      "critRate": 0,
+      "critDmg": 0,
+      "cost": 0,
+      "moveSpeed": 0,
+      "size": 0,
+      "objectsize": 0,
+      "prefab": "주소가지정되지않음",
+      "UIHight": 0,
+      "skills": null,
+      "relativeposition_obj_x": 0,
+      "relativeposition_obj_y": 0,
+      "relativepoition_UI_y": 0,
+      "card_img_position_x": 0,
+      "card_img_position_y": 0,
+      "card_img_scale_x": 100,
+      "card_img_scale_y": 100
+    },
+    {
+      "name": "로렌",
+      "statement": "로렌은 자신이 세계 최강임을 믿어 의심치 않습니다. 용맹한 정신을 바탕으로 구역의 대장이 되었지만, 그 것이 용맹이라 할 수 있는 것인지는 지켜보아야 할 것 입니다.",
+      "protrait": "주소가지정되지않음",
+      "rarity": 0,
+      "ma": 0,
+      "fa": 0,
+      "md": 0,
+      "fd": 0,
+      "hp": 0,
+      "type": 0,
+      "position": 0,
+      "critRate": 0,
+      "critDmg": 0,
+      "cost": 0,
+      "moveSpeed": 0,
+      "size": 0,
+      "objectsize": 0,
+      "prefab": "주소가지정되지않음",
+      "UIHight": 0,
+      "skills": null,
+      "relativeposition_obj_x": 0,
+      "relativeposition_obj_y": 0,
+      "relativepoition_UI_y": 0,
+      "card_img_position_x": 0,
+      "card_img_position_y": 0,
+      "card_img_scale_x": 100,
+      "card_img_scale_y": 100
+    },
+    {
+      "name": "레인",
+      "statement": "철사단은 마법의 계약으로 단원들의 행동을 제약합니다. 어렸을 적 반강제적으로 가입한 그녀는 부조리한 계약으로 묶인 그녀의 부대를 이끌어 나가며, 이러한 상황에 대해 생각합니다.",
+      "protrait": "주소가지정되지않음",
+      "rarity": 0,
+      "ma": 0,
+      "fa": 0,
+      "md": 0,
+      "fd": 0,
+      "hp": 0,
+      "type": 0,
+      "position": 0,
+      "critRate": 0,
+      "critDmg": 0,
+      "cost": 0,
+      "moveSpeed": 0,
+      "size": 0,
+      "objectsize": 0,
+      "prefab": "주소가지정되지않음",
+      "UIHight": 0,
+      "skills": null,
+      "relativeposition_obj_x": 0,
+      "relativeposition_obj_y": 0,
+      "relativepoition_UI_y": 0,
+      "card_img_position_x": 0,
+      "card_img_position_y": 0,
+      "card_img_scale_x": 100,
+      "card_img_scale_y": 100
+    },
+    {
+      "name": "개",
+      "statement": "그렇다. 개다.",
+      "protrait": "Battle_Unit_Portrait_dog",
+      "rarity": 0,
+      "ma": 2174582,
+      "fa": 100,
+      "md": 0,
+      "fd": 0,
+      "hp": 2000,
+      "type": 0,
+      "position": 0,
+      "critRate": 20,
+      "critDmg": 0,
+      "cost": 0,
+      "moveSpeed": 2,
+      "size": 2,
+      "objectsize": 0,
+      "prefab": "Battle_Unit_GO_dog",
+      "UIHight": 300,
+      "skills": [
+        {
+          "name": "개조심",
+          "statement": "조심하지 않으면 밤에 찾아간다.",
+          "protrait": "",
+          "function": [],
+          "grade": 0,
+          "MaxCooltimeTick": 0,
+          "range": 0
+        },
+        {
+          "name": "물어재끼기",
+          "statement": "확!하고 물어제낀다...!!!!!!!!!",
+          "protrait": "",
+          "function": [
+            {
+              "method": 901,
+              "i": [
+                20
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 701,
+              "i": null,
+              "f": null,
+              "s": [
+                "Dog_Attack"
+              ],
+              "st": null
+            },
+            {
+              "method": 404,
+              "i": [
+                100
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 201,
+              "i": null,
+              "f": [
+                1.0,
+                0.0
+              ],
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 901,
+              "i": [
+                40
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            }
+          ],
+          "grade": 1,
+          "MaxCooltimeTick": 1,
+          "range": 1
+        }
+      ],
+      "relativeposition_obj_x": 0,
+      "relativeposition_obj_y": -5,
+      "relativepoition_UI_y": 0,
+      "card_img_position_x": 1150,
+      "card_img_position_y": -400,
+      "card_img_scale_x": 40,
+      "card_img_scale_y": 25
+    },
+    {
+      "name": "칼든 개",
+      "statement": "이제 칼을 들었다.",
+      "protrait": "Battle_Unit_Portrait_sdog",
+      "rarity": 0,
+      "ma": 0,
+      "fa": 0,
+      "md": 0,
+      "fd": 0,
+      "hp": 2000,
+      "type": 0,
+      "position": 0,
+      "critRate": 20,
+      "critDmg": 0,
+      "cost": 0,
+      "moveSpeed": 2,
+      "size": 3,
+      "objectsize": 0,
+      "prefab": "Battle_Unit_GO_sdog",
+      "UIHight": 300,
+      "skills": [
+        {
+          "name": "주인님 어서...!!!",
+          "statement": "자신의 보스에게 가하는 피해가 2배가 되   는듯 하지만 사실 아니였다.",
+          "protrait": "",
+          "function": [],
+          "grade": 0,
+          "MaxCooltimeTick": 0,
+          "range": 0
+        },
+        {
+          "name": "인정사1정없이 베기",
+          "statement": "진정한 사나이라면 베는데에 있어 인1정도 사1정도 없는 법",
+          "protrait": "",
+          "function": [
+            {
+              "method": 901,
+              "i": [
+                20
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 701,
+              "i": null,
+              "f": null,
+              "s": [
+                "SwardDog_Attack"
+              ],
+              "st": null
+            },
+            {
+              "method": 404,
+              "i": [
+                200
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 201,
+              "i": null,
+              "f": [
+                1.0,
+                0.0
+              ],
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 901,
+              "i": [
+                40
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            }
+          ],
+          "grade": 1,
+          "MaxCooltimeTick": 1,
+          "range": 1
+        }
+      ],
+      "relativeposition_obj_x": 0,
+      "relativeposition_obj_y": -6,
+      "relativepoition_UI_y": 0,
+      "card_img_position_x": 500,
+      "card_img_position_y": -115,
+      "card_img_scale_x": 20,
+      "card_img_scale_y": 15
+    },
+    {
+      "name": "왕",
+      "statement": "킹왕짱",
+      "protrait": "Battle_Unit_Portrait_King",
+      "rarity": 0,
+      "ma": 0,
+      "fa": 120,
+      "md": 0,
+      "fd": 0,
+      "hp": 4000,
+      "type": 1,
+      "position": 1,
+      "critRate": 0,
+      "critDmg": 0,
+      "cost": 0,
+      "moveSpeed": 0,
+      "size": 10,
+      "objectsize": 0,
+      "prefab": "Battle_Unit_GO_king",
+      "UIHight": 550,
+      "skills": [
+        {
+          "name": "왕검",
+          "statement": "왕검이라고는 했지만 그다지 대단하진 않다.",
+          "protrait": "",
+          "function": [
+            {
+              "method": 901,
+              "i": [
+                20
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 701,
+              "i": null,
+              "f": null,
+              "s": [
+                "King_Attack"
+              ],
+              "st": null
+            },
+            {
+              "method": 404,
+              "i": [
+                200
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 901,
+              "i": [
+                40
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            }
+          ],
+          "grade": 0,
+          "MaxCooltimeTick": 0,
+          "range": 0
+        }
+      ],
+      "relativeposition_obj_x": 1,
+      "relativeposition_obj_y": -15,
+      "relativepoition_UI_y": 0,
+      "card_img_position_x": 600,
+      "card_img_position_y": -1000,
+      "card_img_scale_x": 30,
+      "card_img_scale_y": 40
+    },
+    {
+      "name": "칼든 사람",
+      "statement": "왕을 모신다. 사실 이미지 하나로 만들어서 칼을 못회두르는데, 이것을 해결하기 위해 몸 전체를 돌리면 된다는 발상을 한 것이 공격 모션의 유래이다.",
+      "protrait": "Battle_Unit_Portrait_SwordMan",
+      "rarity": 0,
+      "ma": 0,
+      "fa": 100,
+      "md": 0,
+      "fd": 10,
+      "hp": 3000,
+      "type": 2,
+      "position": 0,
+      "critRate": 0,
+      "critDmg": 0,
+      "cost": 0,
+      "moveSpeed": 0,
+      "size": 0,
+      "objectsize": 0,
+      "prefab": "Battle_Unit_GO_swordman",
+      "UIHight": 500,
+      "skills": [
+        {
+          "name": "거인 사냥",
+          "statement": "공격 시, 사거리 내의 현재 생명력이 가장 높은 적을 우선적으로 타격합니다.",
+          "protrait": "",
+          "function": [],
+          "grade": 0,
+          "MaxCooltimeTick": 0,
+          "range": 0
+        },
+        {
+          "name": "영혼 수확",
+          "statement": "적 단일 대상에게 마법 피해를 입힙니다. 대상에게 [공포]효과가 있을 시 추가 마법 피해를 입힙니다.",
+          "protrait": "",
+          "function": [
+            {
+              "method": 101,
+              "i": null,
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 701,
+              "i": null,
+              "f": null,
+              "s": [
+                "Sashin_CommonAttack1"
+              ],
+              "st": null
+            },
+            {
+              "method": 901,
+              "i": [
+                18
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 301,
+              "i": null,
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 403,
+              "i": [
+                200
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 901,
+              "i": [
+                42
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 501,
+              "i": null,
+              "f": null,
+              "s": null,
+              "st": null
+            }
+          ],
+          "grade": 1,
+          "MaxCooltimeTick": 1,
+          "range": 1
+        },
+        {
+          "name": "죽음의 공포",
+          "statement": "적 단일 대상에게 마법 피해를 입히고, 1초간 [공포]효과를 부여하고, [영혼의 상흔]을 1스택 부여합니다.",
+          "protrait": "",
+          "function": [
+            {
+              "method": 101,
+              "i": null,
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 701,
+              "i": null,
+              "f": null,
+              "s": [
+                "Sashin_CommonAttack1"
+              ],
+              "st": null
+            },
+            {
+              "method": 901,
+              "i": [
+                18
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 301,
+              "i": null,
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 403,
+              "i": [
+                200
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 901,
+              "i": [
+                42
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            }
+          ],
+          "grade": 2,
+          "MaxCooltimeTick": 15,
+          "range": 5
+        },
+        {
+          "name": "영혼 집행",
+          "statement": "적 단일 대상에게 마법 피해를 입히고, 대상에게 부여되어있는 [영혼의 상흔]효과 1스택 당 최대체력의 25%의 마법 피해를 추가로 가합니다.",
+          "protrait": "",
+          "function": [
+            {
+              "method": 101,
+              "i": null,
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 701,
+              "i": null,
+              "f": null,
+              "s": [
+                "Sashin_CommonAttack1"
+              ],
+              "st": null
+            },
+            {
+              "method": 901,
+              "i": [
+                18
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 301,
+              "i": null,
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 403,
+              "i": [
+                200
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 901,
+              "i": [
+                42
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            }
+          ],
+          "grade": 3,
+          "MaxCooltimeTick": 200,
+          "range": 10
+        }
+      ],
+      "relativeposition_obj_x": 0,
+      "relativeposition_obj_y": -10,
+      "relativepoition_UI_y": 0,
+      "card_img_position_x": -8,
+      "card_img_position_y": -40,
+      "card_img_scale_x": 10,
+      "card_img_scale_y": 2
+    },
+    {
+      "name": "활든 사람",
+      "statement": "아 설명 적기 귀찮다 자러가고싶어 지금 새벽 2시인데",
+      "protrait": "Battle_Unit_Portrait_BowMan",
+      "rarity": 0,
+      "ma": 0,
+      "fa": 150,
+      "md": 0,
+      "fd": 0,
+      "hp": 2500,
+      "type": 0,
+      "position": 0,
+      "critRate": 0,
+      "critDmg": 0,
+      "cost": 0,
+      "moveSpeed": 0,
+      "size": 0,
+      "objectsize": 0,
+      "prefab": "Battle_Unit_GO_bowman",
+      "UIHight": 550,
+      "skills": [
+        {
+          "name": "거인 사냥",
+          "statement": "공격 시, 사거리 내의 현재 생명력이 가장 높은 적을 우선적으로 타격합니다.",
+          "protrait": "",
+          "function": [],
+          "grade": 0,
+          "MaxCooltimeTick": 0,
+          "range": 0
+        },
+        {
+          "name": "영혼 수확",
+          "statement": "적 단일 대상에게 마법 피해를 입힙니다. 대상에게 [공포]효과가 있을 시 추가 마법 피해를 입힙니다.",
+          "protrait": "",
+          "function": [
+            {
+              "method": 101,
+              "i": null,
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 701,
+              "i": null,
+              "f": null,
+              "s": [
+                "Sashin_CommonAttack1"
+              ],
+              "st": null
+            },
+            {
+              "method": 901,
+              "i": [
+                18
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 301,
+              "i": null,
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 403,
+              "i": [
+                200
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 901,
+              "i": [
+                42
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 501,
+              "i": null,
+              "f": null,
+              "s": null,
+              "st": null
+            }
+          ],
+          "grade": 1,
+          "MaxCooltimeTick": 1,
+          "range": 1
+        },
+        {
+          "name": "죽음의 공포",
+          "statement": "적 단일 대상에게 마법 피해를 입히고, 1초간 [공포]효과를 부여하고, [영혼의 상흔]을 1스택 부여합니다.",
+          "protrait": "",
+          "function": [
+            {
+              "method": 101,
+              "i": null,
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 701,
+              "i": null,
+              "f": null,
+              "s": [
+                "Sashin_CommonAttack1"
+              ],
+              "st": null
+            },
+            {
+              "method": 901,
+              "i": [
+                18
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 301,
+              "i": null,
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 403,
+              "i": [
+                200
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 901,
+              "i": [
+                42
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            }
+          ],
+          "grade": 2,
+          "MaxCooltimeTick": 15,
+          "range": 5
+        },
+        {
+          "name": "영혼 집행",
+          "statement": "적 단일 대상에게 마법 피해를 입히고, 대상에게 부여되어있는 [영혼의 상흔]효과 1스택 당 최대체력의 25%의 마법 피해를 추가로 가합니다.",
+          "protrait": "",
+          "function": [
+            {
+              "method": 101,
+              "i": null,
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 701,
+              "i": null,
+              "f": null,
+              "s": [
+                "Sashin_CommonAttack1"
+              ],
+              "st": null
+            },
+            {
+              "method": 901,
+              "i": [
+                18
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 301,
+              "i": null,
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 403,
+              "i": [
+                200
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 901,
+              "i": [
+                42
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            }
+          ],
+          "grade": 3,
+          "MaxCooltimeTick": 200,
+          "range": 10
+        }
+      ],
+      "relativeposition_obj_x": -3,
+      "relativeposition_obj_y": -15,
+      "relativepoition_UI_y": 0,
+      "card_img_position_x": 0,
+      "card_img_position_y": 0,
+      "card_img_scale_x": 100,
+      "card_img_scale_y": 100
+    },
+    {
+      "name": "꽃보던 남자",
+      "statement": "사실 창을 든 사람을 만드려 했는데 그리다보니 꽃이 폈다.",
+      "protrait": "Battle_Unit_Portrait_Flowerman",
+      "rarity": 0,
+      "ma": 200,
+      "fa": 200,
+      "md": 200,
+      "fd": 200,
+      "hp": 3000,
+      "type": 0,
+      "position": 0,
+      "critRate": 100,
+      "critDmg": 0,
+      "cost": 0,
+      "moveSpeed": 4,
+      "size": 4,
+      "objectsize": 0,
+      "prefab": "Battle_Unit_GO_flowerman",
+      "UIHight": 450,
+      "skills": [
+        {
+          "name": "거인 사냥",
+          "statement": "공격 시, 사거리 내의 현재 생명력이 가장 높은 적을 우선적으로 타격합니다.",
+          "protrait": "",
+          "function": [],
+          "grade": 0,
+          "MaxCooltimeTick": 0,
+          "range": 0
+        },
+        {
+          "name": "영혼 수확",
+          "statement": "적 단일 대상에게 마법 피해를 입힙니다. 대상에게 [공포]효과가 있을 시 추가 마법 피해를 입힙니다.",
+          "protrait": "",
+          "function": [
+            {
+              "method": 101,
+              "i": null,
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 701,
+              "i": null,
+              "f": null,
+              "s": [
+                "Sashin_CommonAttack1"
+              ],
+              "st": null
+            },
+            {
+              "method": 901,
+              "i": [
+                18
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 301,
+              "i": null,
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 403,
+              "i": [
+                200
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 901,
+              "i": [
+                42
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 501,
+              "i": null,
+              "f": null,
+              "s": null,
+              "st": null
+            }
+          ],
+          "grade": 1,
+          "MaxCooltimeTick": 1,
+          "range": 1
+        },
+        {
+          "name": "죽음의 공포",
+          "statement": "적 단일 대상에게 마법 피해를 입히고, 1초간 [공포]효과를 부여하고, [영혼의 상흔]을 1스택 부여합니다.",
+          "protrait": "",
+          "function": [
+            {
+              "method": 101,
+              "i": null,
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 701,
+              "i": null,
+              "f": null,
+              "s": [
+                "Sashin_CommonAttack1"
+              ],
+              "st": null
+            },
+            {
+              "method": 901,
+              "i": [
+                18
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 301,
+              "i": null,
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 403,
+              "i": [
+                200
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 901,
+              "i": [
+                42
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            }
+          ],
+          "grade": 2,
+          "MaxCooltimeTick": 15,
+          "range": 5
+        },
+        {
+          "name": "영혼 집행",
+          "statement": "적 단일 대상에게 마법 피해를 입히고, 대상에게 부여되어있는 [영혼의 상흔]효과 1스택 당 최대체력의 25%의 마법 피해를 추가로 가합니다.",
+          "protrait": "",
+          "function": [
+            {
+              "method": 101,
+              "i": null,
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 701,
+              "i": null,
+              "f": null,
+              "s": [
+                "Sashin_CommonAttack1"
+              ],
+              "st": null
+            },
+            {
+              "method": 901,
+              "i": [
+                18
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 301,
+              "i": null,
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 403,
+              "i": [
+                200
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            },
+            {
+              "method": 901,
+              "i": [
+                42
+              ],
+              "f": null,
+              "s": null,
+              "st": null
+            }
+          ],
+          "grade": 3,
+          "MaxCooltimeTick": 200,
+          "range": 10
+        }
+      ],
+      "relativeposition_obj_x": -3,
+      "relativeposition_obj_y": -8,
+      "relativepoition_UI_y": 0,
+      "card_img_position_x": 0,
+      "card_img_position_y": -200,
+      "card_img_scale_x": 15,
+      "card_img_scale_y": 20
+    },
+    {
+      "name": "고양이",
+      "statement": "엣, 이게 와타시?",
+      "protrait": "주소가지정되지않음",
+      "rarity": 0,
+      "ma": 0,
+      "fa": 0,
+      "md": 0,
+      "fd": 0,
+      "hp": 0,
+      "type": 0,
+      "position": 0,
+      "critRate": 0,
+      "critDmg": 0,
+      "cost": 0,
+      "moveSpeed": 0,
+      "size": 0,
+      "objectsize": 0,
+      "prefab": "주소가지정되지않음",
+      "UIHight": 0,
+      "skills": null,
+      "relativeposition_obj_x": 0,
+      "relativeposition_obj_y": 0,
+      "relativepoition_UI_y": 0,
+      "card_img_position_x": 0,
+      "card_img_position_y": 0,
+      "card_img_scale_x": 100,
+      "card_img_scale_y": 100
+    },
+    {
+      "name": "새 유닛",
+      "statement": "엣, 이게 와타시?",
+      "protrait": "주소가지정되지않음",
+      "rarity": 0,
+      "ma": 0,
+      "fa": 0,
+      "md": 0,
+      "fd": 0,
+      "hp": 0,
+      "type": 0,
+      "position": 0,
+      "critRate": 0,
+      "critDmg": 0,
+      "cost": 0,
+      "moveSpeed": 0,
+      "size": 0,
+      "objectsize": 0,
+      "prefab": "주소가지정되지않음",
+      "UIHight": 0,
+      "skills": null,
+      "relativeposition_obj_x": 0,
+      "relativeposition_obj_y": 0,
+      "relativepoition_UI_y": 0,
+      "card_img_position_x": 0,
+      "card_img_position_y": 0,
+      "card_img_scale_x": 100,
+      "card_img_scale_y": 100
+    },
+    {
+      "name": "새 유닛",
+      "statement": "엣, 이게 와타시?",
+      "protrait": "주소가지정되지않음",
+      "rarity": 0,
+      "ma": 0,
+      "fa": 0,
+      "md": 0,
+      "fd": 0,
+      "hp": 0,
+      "type": 0,
+      "position": 0,
+      "critRate": 0,
+      "critDmg": 0,
+      "cost": 0,
+      "moveSpeed": 0,
+      "size": 0,
+      "objectsize": 0,
+      "prefab": "주소가지정되지않음",
+      "UIHight": 0,
+      "skills": null,
+      "relativeposition_obj_x": 0,
+      "relativeposition_obj_y": 0,
+      "relativepoition_UI_y": 0,
+      "card_img_position_x": 0,
+      "card_img_position_y": 0,
+      "card_img_scale_x": 100,
+      "card_img_scale_y": 100
+    }
+  ],
+  "Dictionary_Effects": [
+    {
+      "name": "공포",
+      "statement": "효과를 건 대상을 바라봤을 때의 반대 방향으로 이동하는 행동이 우선됩니다. 대상이 없을 경우 가만히 있는 행동을 우선시합니다.",
+      "portrait_url": "",
+      "function": [],
+      "maxStack": -2
+    },
+    {
+      "name": "영혼 추출됨",
+      "statement": "",
+      "portrait_url": "",
+      "function": [],
+      "maxStack": 3
+    }
+  ],
+  "Dictionary_Gear": null,
+  "Dictionary_Item": null,
+  "Dictionary_Rewards": null
+}
