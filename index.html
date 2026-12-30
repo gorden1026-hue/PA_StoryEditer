@@ -1386,6 +1386,19 @@ function pickUnitDb() {
   };
   document.body.append(inp); inp.click(); setTimeout(() => inp.remove(), 60000);
 }
+/* 시작할 때 Assets/UnitDB.json이 있으면 그것을 유닛 DB로 쓴다. (repo의 파일만 바꿔 끼우면 됨) */
+async function autoLoadUnitDb() {
+  udb();
+  try {
+    const r = await fetch(Assets.base + 'UnitDB.json', { cache:'no-cache' });
+    if (!r.ok || /text\/html/i.test(r.headers.get('content-type') || '')) return;
+    const d = parseUnitDb(await r.text(), Assets.base + 'UnitDB.json');
+    if (JSON.stringify(d.units) === JSON.stringify(UDB.units) && JSON.stringify(d.effects) === JSON.stringify(UDB.effects)) { UDB.source = d.source; return; }
+    UDB.units = d.units; UDB.effects = d.effects; UDB.source = d.source; lsSet(UDB_KEY, d);
+    const rl = relinkBook(S.book, UDB); structural(true);
+    toast('Assets/UnitDB.json에서 유닛 DB를 불러왔습니다: 유닛 ' + d.units.length + '개, 효과 ' + d.effects.length + '개.' + relinkMsg(rl), rl.missing > 0);
+  } catch (e) { /* 파일이 없거나 파일로 직접 열었으면 저장된 DB를 그대로 씀 */ }
+}
 function unitSearch(onPick, ph) {
   const db = udb(), res = h('div', { class:'ures' });
   const inp = h('input', { type:'search', placeholder:ph || '유닛 이름 검색', autocomplete:'off' });
@@ -1857,7 +1870,7 @@ function boot() {
   } catch (e) { S.book = null; }
   if (!S.book) { H.stack = []; H.times = []; H.idx = -1; S.book = Core.sampleBook().book; restored = false; }
   const bs = loadBackups(); BK.lastSnap = bs.length ? bs[bs.length - 1].s : null; BK.lastAt = Date.now();
-  commitNow(); renderAll(); startBackupTimer();
+  commitNow(); renderAll(); startBackupTimer(); autoLoadUnitDb();
   toast(restored ? '이전 작업을 복원했습니다. 기록 ' + H.stack.length + '개가 이어졌습니다. 새로 시작하려면 "새 책"을 누르세요.' : '샘플 책을 열었습니다. 대사를 눌러 보거나 JSON을 가져오세요.');
 }
 
