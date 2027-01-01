@@ -349,14 +349,14 @@ const newEvent = id => ({ method: id, argument: defaultArgs(id) });
 const newLine = () => ({ CharacterID:'', Statement:'', Events:[] });
 const newStory = title => ({ Title: title || '', subtitle:'', ID:'', Lines:[newLine()] });
 const newBattle = () => ({ enemyBoss_DictNumb:0, myBoss_DictNumb:-1, w:20, h:10, battleType:0, starQuests:[], pveEnemyPatern:null, spawnPlan:[] });
-const newBox = () => ({ Title:'새 이야기', subtitle:'', ID:'', statement:'', imageAddress:'', kind:0,
+const newBox = () => ({ Title:'새 이야기', subtitle:'', ID:'', statement:'', imageAddress:'', kind:0, chartX:0, chartY:0,
   beforStory:newStory('앞 이야기'), middleBattle:newBattle(), afterStory:newStory('뒤 이야기'),
   entryFee:[], fixedRewardDef:-1, firstClearRewardDef:-1, firstThreeStarRewardDef:-1 });
 const newBook = () => ({ Title:'새 책', subtitle:'', ID:'', coverAddress:'', chartX:0, chartY:0, requiredStoryID:[], progressRewards:[], Stories:[newBox()] });
 
 /* ---- 가져오기: 어떤 JSON이 와도 편집할 수 있는 모양으로 맞춘다 ---- */
 const BOOK_KEYS = ['Title','Stories','subtitle','ID','coverAddress','chartX','chartY','requiredStoryID','storyProgress','progressRewards'];
-const BOX_KEYS = ['Title','subtitle','ID','statement','imageAddress','kind','beforStory','middleBattle','afterStory','DidSeen','battleEveluation','entryFee','fixedRewardDef','firstClearRewardDef','firstThreeStarRewardDef','Lines'];
+const BOX_KEYS = ['Title','subtitle','ID','statement','imageAddress','kind','beforStory','middleBattle','afterStory','DidSeen','battleEveluation','entryFee','fixedRewardDef','firstClearRewardDef','firstThreeStarRewardDef','Lines','chartX','chartY'];
 const STORY_KEYS = ['Title','subtitle','ID','Lines'];
 const LINE_KEYS = ['CharacterID','Statement','Events'];
 const BATTLE_KEYS = ['enemyBoss_DictNumb','myBoss_DictNumb','w','h','pveEnemyPatern','battleType','starQuests','spawnPlan'];
@@ -400,6 +400,7 @@ function normBox(raw, i, w) {
   const out = Object.assign({}, b, {
     Title: str(b.Title), subtitle: str(b.subtitle), ID: str(b.ID), statement: str(b.statement), imageAddress: str(b.imageAddress),
     kind: legacy ? 0 : enumVal(b.kind, KIND, 0),
+    chartX: num(b.chartX, 0), chartY: num(b.chartY, 0),
     beforStory: normStory(before, w, where + ' 앞 이야기'), middleBattle: normBattle(b.middleBattle), afterStory: normStory(b.afterStory, w, where + ' 뒤 이야기'),
     entryFee: arr(b.entryFee).map(f => { const c = canonicalize(f, ['itemDictNumber','amount']); return Object.assign({}, c, { itemDictNumber: int(c.itemDictNumber, 0), amount: int(c.amount, 1) }); }),
     fixedRewardDef: int(b.fixedRewardDef, -1), firstClearRewardDef: int(b.firstClearRewardDef, -1), firstThreeStarRewardDef: int(b.firstThreeStarRewardDef, -1) });
@@ -1308,6 +1309,49 @@ function viewBook() {
       () => b.progressRewards.push({ threshold:1, rewardDef:-1 }), '＋ 진척도 보상 추가', '진척도 보상이 없습니다.'));
 }
 
+/* ---- 이야기상자의 차트 위치 (StoryChartController가 chartX, chartY를 읽음) ---- */
+let chartGap = 6;
+function chartSection(sel) {
+  const boxes = S.book.Stories;
+  boxes.forEach(b => { b.chartX = Number(b.chartX) || 0; b.chartY = Number(b.chartY) || 0; });   // 예전 기록에는 값이 없을 수 있음
+  const xs = boxes.map(b => b.chartX), ys = boxes.map(b => b.chartY);
+  const minX = Math.min(...xs) - 6, maxX = Math.max(...xs) + 6, minY = Math.min(...ys) - 5, maxY = Math.max(...ys) + 5;
+  const W = Math.max(maxX - minX, 30), H = Math.max(maxY - minY, 14), U = 16;   // U: 차트 1단위의 화면 픽셀
+  const px = x => (x - minX) * U, py = y => (maxY - y) * U;                      // 유니티처럼 위쪽이 +y
+  const lines = boxes.slice(1).map(() => h('div', { style:'position:absolute;height:2px;background:var(--slate);transform-origin:0 50%;pointer-events:none' }));
+  const drawLines = () => lines.forEach((el, i) => {   // 게임과 같이: 앞 상자 오른쪽(+2) → 다음 상자 왼쪽(-2)
+    const a = boxes[i], b = boxes[i + 1], x1 = px(a.chartX + 2), y1 = py(a.chartY), dx = px(b.chartX - 2) - x1, dy = py(b.chartY) - y1;
+    el.style.left = x1 + 'px'; el.style.top = y1 + 'px'; el.style.width = Math.hypot(dx, dy) + 'px'; el.style.transform = 'rotate(' + Math.atan2(dy, dx) + 'rad)';
+  });
+  const nodes = boxes.map((b, i) => {
+    const el = h('div', { style:'position:absolute;width:' + 4 * U + 'px;height:' + 2.5 * U + 'px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center;line-height:' + 2.3 * U + 'px;font-size:12px;border-radius:4px;cursor:grab;touch-action:none;user-select:none;background:var(--card);border:2px solid ' + (i === sel ? 'var(--cue);z-index:2' : 'var(--line)'), title:b.Title }, (i + 1) + '. ' + b.Title);
+    const place = () => { el.style.left = px(b.chartX) - 2 * U + 'px'; el.style.top = py(b.chartY) - 1.25 * U + 'px'; };
+    let d = null;
+    el.addEventListener('pointerdown', e => { e.preventDefault(); d = { x:e.clientX, y:e.clientY, bx:b.chartX, by:b.chartY, moved:false }; el.setPointerCapture(e.pointerId); });
+    el.addEventListener('pointermove', e => {
+      if (!d) return;
+      if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 4) return;
+      d.moved = true;
+      b.chartX = Math.round((d.bx + (e.clientX - d.x) / U) * 2) / 2; b.chartY = Math.round((d.by - (e.clientY - d.y) / U) * 2) / 2;   // 0.5 단위
+      place(); drawLines();
+    });
+    const end = () => { if (!d) return; const moved = d.moved; d = null; if (moved) structural(true); else if (i !== sel) setView({ type:'box', box:i }); };
+    el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+    place(); return el;
+  });
+  drawLines();
+  const board = h('div', { style:'overflow:auto;max-height:360px;border:1px solid var(--line);border-radius:6px;background:var(--paper);margin-bottom:8px' },
+    h('div', { style:'position:relative;overflow:hidden;width:' + W * U + 'px;height:' + H * U + 'px' }, lines, nodes));
+  return h('div', null,
+    h('div', { class:'sec' }, '차트 위치'), h('p', { class:'fh', style:'margin-top:-4px' }, '상자를 끌어서 옮기거나 값을 직접 입력하세요. 선은 이야기상자 순서대로 이어집니다.'),
+    board,
+    h('div', { class:'grid2' }, fNum(boxes[sel], 'chartX', '차트 x 위치', { int:false, step:0.5 }), fNum(boxes[sel], 'chartY', '차트 y 위치', { int:false, step:0.5 })),
+    h('div', { class:'row' },
+      h('label', null, h('span', { class:'fl' }, '정렬 간격'), h('input', { type:'number', min:'1', step:'0.5', value:chartGap, oninput:e => { const v = parseFloat(e.target.value); if (v > 0) chartGap = v; } })),
+      h('button', { class:'btn sm', onclick:() => { boxes.forEach((b, i) => { b.chartX = i * chartGap; b.chartY = 0; }); structural(true); } }, '순서대로 가로 정렬'),
+      h('button', { class:'btn sm', onclick:() => structural(true) }, '배치도에 값 반영')));
+}
+
 function viewBox() {
   const box = curBox(), i = S.view.box;
   const kind = h('div', { class:'seg', role:'radiogroup', 'aria-label':'이야기 구성' }, [[0, '이야기만'], [1, '전투만'], [2, '이야기 → 전투 → 이야기']].map(([k, label]) =>
@@ -1318,6 +1362,7 @@ function viewBox() {
     h('div', { class:'grid2' }, fText(box, 'Title', '제목', { after:renderTree }), fText(box, 'subtitle', '부제목')),
     h('div', { class:'grid2' }, fText(box, 'ID', '이야기상자 ID', { help:'진행 기록의 키입니다. 책 안에서 겹치지 않게 정하세요.' }), fText(box, 'imageAddress', '이야기 이미지 주소', { help:'Addressables 주소 (글자로만 저장)' })),
     fText(box, 'statement', '이야기 설명', { area:true, rows:3, help:'상세정보 창에 보입니다.' }),
+    chartSection(i),
     h('div', { class:'sec' }, '구성'), kind,
     h('p', { class:'fh' }, box.kind === 0 ? '앞 이야기만 재생합니다.' : box.kind === 1 ? '전투만 진행합니다.' : '앞 이야기, 전투, 뒤 이야기 순서로 진행하며 전투에서 이겨야 뒤 이야기로 넘어갑니다.'),
     h('div', { class:'sec' }, '입장료'), h('p', { class:'fh', style:'margin-top:-4px' }, '시작할 때 플레이어 저장고의 아이템에서 차감됩니다. 비워 두면 입장료가 없습니다.'),
