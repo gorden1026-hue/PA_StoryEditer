@@ -584,7 +584,8 @@ function validateStory(story, loc, where, add) {
 function validateBook(book, ctx) {
   const out = [], add = (level, msg, loc) => out.push({ level, msg, loc });
   if (!str(book.Title).trim()) add('warn', '책 제목이 비어 있습니다.', { type:'book' });
-  if (!str(book.ID).trim()) add('warn', '책 ID가 비어 있습니다. 비워 두면 불러온 Addressables 주소가 ID로 쓰입니다.', { type:'book' });
+  if (!str(book.ID).trim()) add('error', '책 ID가 비어 있습니다. 영문 알파벳으로 정해 주세요.', { type:'book' });
+  else if (!/^[A-Za-z]+$/.test(book.ID)) add('error', '책 ID는 영문 알파벳만 쓸 수 있습니다: "' + book.ID + '"', { type:'book' });
   (book.progressRewards || []).forEach((r, i) => {
     if (!(r.threshold > 0 && r.threshold <= 1)) add('warn', '진척도 보상 ' + (i + 1) + ': 기준은 0보다 크고 1 이하여야 합니다.', { type:'book' });
     if (r.rewardDef < 0) add('warn', '진척도 보상 ' + (i + 1) + ': 보상 정의 번호가 없습니다(-1).', { type:'book' });
@@ -593,7 +594,8 @@ function validateBook(book, ctx) {
   book.Stories.forEach((box, bi) => {
     const where = '이야기상자 ' + (bi + 1) + (box.Title ? '(' + box.Title + ')' : '');
     if (!box.Title) add('warn', where + ': 제목이 비어 있습니다.', { type:'box', box:bi });
-    if (!box.ID) add('warn', where + ': ID가 비어 있어 "' + (book.ID || '책 주소') + '#' + bi + '"가 대신 쓰입니다. 진행 기록이 이 ID로 저장되므로 직접 정해 두는 것을 권합니다.', { type:'box', box:bi });
+    if (box.ID && !/^[A-Za-z]+$/.test(box.ID)) add('error', where + ': ID는 영문 알파벳만 쓸 수 있습니다: "' + box.ID + '"', { type:'box', box:bi });
+    if (!box.ID) add('error', where + ': ID가 비어 있어 "' + (book.ID || '책 주소') + '#' + bi + '"가 대신 쓰입니다. 진행 기록이 이 ID로 저장되므로 직접 정해 두는 것을 권합니다.', { type:'box', box:bi });
     else if (seen.has(box.ID)) add('error', where + ': ID가 ' + seen.get(box.ID) + '의 ID와 겹칩니다: "' + box.ID + '"', { type:'box', box:bi });
     else seen.set(box.ID, where);
     (box.entryFee || []).forEach((f, i) => { if (f.itemDictNumber < 0 || f.amount < 1) add('error', where + ': 입장료 ' + (i + 1) + '의 아이템 번호는 0 이상, 개수는 1 이상이어야 합니다.', { type:'box', box:bi }); });
@@ -626,6 +628,7 @@ function validateBook(book, ctx) {
     if (box.kind === 2) validateStory(box.afterStory, { type:'story', box:bi, part:'after' }, where + ' 뒤 이야기', add);
   });
   (book.requiredStoryID || []).forEach(id => {
+    if (id && !/^[A-Za-z]+$/.test(id)) add('error', '선행 이야기 ID는 영문 알파벳만 쓸 수 있습니다: "' + id + '"', { type:'book' });
     if (id === book.ID || book.Stories.some(b => b.ID && b.ID === id)) add('warn', '선행 이야기에 이 책 자신의 ID가 들어 있습니다: "' + id + '"', { type:'book' });
   });
   return out;
@@ -741,10 +744,10 @@ function sampleBook() {
   const ev = (id, ...args) => ({ method: id, argument: args.map(String) });
   const ln = (who, text, ...events) => ({ CharacterID: who, Statement: text, Events: events });
   return normalizeBook({
-    Title:'1장 새벽의 문', subtitle:'프롤로그', ID:'book_ch1', coverAddress:'Story_Cover_Ch1', chartX:-320, chartY:90,
+    Title:'1장 새벽의 문', subtitle:'프롤로그', ID:'chapterOne', coverAddress:'Story_Cover_Ch1', chartX:-320, chartY:90,
     requiredStoryID:[], progressRewards:[{ threshold:0.5, rewardDef:2 }, { threshold:1, rewardDef:3 }],
     Stories:[
-      { Title:'첫 만남', subtitle:'폐허의 입구', ID:'ch1_s1', statement:'새벽의 폐허에서 경비병과 마주친다.', imageAddress:'Story_Img_Ch1_S1', kind:2,
+      { Title:'첫 만남', subtitle:'폐허의 입구', ID:'firstMeeting', statement:'새벽의 폐허에서 경비병과 마주친다.', imageAddress:'Story_Img_Ch1_S1', kind:2,
         beforStory:{ Title:'첫 만남_앞', ID:'', Lines:[
           ln('', '새벽, 폐허가 된 도시의 입구.', ev(208,'Story_BG_Ruins_Dawn','2','0.02'), ev(403,'Story_BGM_Dawn'), ev(101)),
           ln('hero', '…여기가 그 문인가.', ev(201,'하루','Story_Ch_Haru','hero'), ev(205,'hero','-520','-40','0'), ev(204,'hero','-300','-40','1.5'), ev(107,'#FFD24DFF','7','9'), ev(111,'7','9')),
@@ -756,12 +759,12 @@ function sampleBook() {
           ln('hero', '…끝났네.', ev(201,'하루','Story_Ch_Haru','hero'), ev(205,'hero','-300','-40','0'), ev(208,'Story_BG_Ruins_Dawn','1','0')),
           ln('', '문은 아직 닫혀 있었다.', ev(101), ev(105)) ] },
         entryFee:[{ itemDictNumber:0, amount:1 }], fixedRewardDef:1, firstClearRewardDef:2, firstThreeStarRewardDef:3 },
-      { Title:'경비대 습격', subtitle:'전투', ID:'ch1_s2', statement:'경비대가 몰려온다. 전투만 진행한다.', imageAddress:'Story_Img_Ch1_S2', kind:1,
+      { Title:'경비대 습격', subtitle:'전투', ID:'guardRaid', statement:'경비대가 몰려온다. 전투만 진행한다.', imageAddress:'Story_Img_Ch1_S2', kind:1,
         middleBattle:{ enemyBoss_DictNumb:11, myBoss_DictNumb:-1, w:20, h:10, battleType:1, starQuests:[{ type:1, param:90 }],
           spawnPlan:[{ dictNumber:12, unitName:'개', time:10, x:15, y:5, repeatCount:5, interval:8, stepY:1, effects:[{ effectDictNumber:-1, effectName:'공격력 강화', stack:2, duration:0 }] },
                      { dictNumber:13, unitName:'칼든 개', displayName:'정예 칼든 개', time:45, x:17, y:3, level:30, memo:'중반 압박' }] },
         fixedRewardDef:1 },
-      { Title:'에필로그', subtitle:'이야기만', ID:'ch1_s3', statement:'이야기만 진행한다.', imageAddress:'', kind:0,
+      { Title:'에필로그', subtitle:'이야기만', ID:'epilogue', statement:'이야기만 진행한다.', imageAddress:'', kind:0,
         beforStory:{ Title:'에필로그', ID:'', Lines:[ ln('', '그날 이후, 문은 한 번도 열리지 않았다.', ev(101)) ] } }
     ] });
 }
@@ -1246,10 +1249,11 @@ function openExport() {
 
 /* ---- 폼 도우미 ---- */
 function autosize(el) { el.style.height = 'auto'; el.style.height = (el.scrollHeight + 2) + 'px'; }
+const lettersOnly = el => { const v = el.value.replace(/[^A-Za-z]/g, ''); if (v !== el.value) el.value = v; return v; };   // ID는 영문 알파벳만
 function fText(obj, key, label, o) {
   o = o || {};
   const inp = h(o.area ? 'textarea' : 'input', { type: o.area ? null : 'text', rows:o.rows, placeholder:o.ph, list:o.list, value: obj[key] == null ? '' : obj[key],
-    oninput:e => { obj[key] = e.target.value; if (o.area) autosize(e.target); touch(); if (o.after) o.after(); } });
+    oninput:e => { obj[key] = key === 'ID' ? lettersOnly(e.target) : e.target.value; if (o.area) autosize(e.target); touch(); if (o.after) o.after(); } });
   if (o.area) requestAnimationFrame(() => autosize(inp));
   return h('label', { class:'f' }, h('span', { class:'fl' }, label), inp, o.help ? h('small', { class:'fh' }, o.help) : null);
 }
@@ -1301,10 +1305,10 @@ function viewBook() {
   return h('div', null,
     h('h2', null, '책'), h('p', { class:'lead' }, '스토리 차트에 책 상자로 나타나는 한 권의 정보입니다.'),
     h('div', { class:'grid2' }, fText(b, 'Title', '제목', { after:() => { renderTree(); updateTop(); } }), fText(b, 'subtitle', '부제목')),
-    h('div', { class:'grid2' }, fText(b, 'ID', '책 ID', { help:'선행 이야기(requiredStoryID)에서 이 책을 가리킬 때 쓰는 번호' }), fText(b, 'coverAddress', '표지 이미지 주소', { help:'Addressables 주소 (글자로만 저장)' })),
+    h('div', { class:'grid2' }, fText(b, 'ID', '책 ID', { help:'영문 알파벳만. 선행 이야기와 더빙 키에 쓰입니다.' }), fText(b, 'coverAddress', '표지 이미지 주소', { help:'Addressables 주소 (글자로만 저장)' })),
     h('div', { class:'grid2' }, fNum(b, 'chartX', '차트 x 위치', { int:false, help:'차트 가운데가 0' }), fNum(b, 'chartY', '차트 y 위치', { int:false })),
     h('div', { class:'sec' }, '선행 이야기'), h('p', { class:'fh', style:'margin-top:-4px' }, '여기에 적은 책 ID 또는 이야기상자 ID를 끝까지 봐야 이 책에 들어갈 수 있고, 차트에서 두 상자가 선으로 이어집니다.'),
-    listRows(b.requiredStoryID, (id, i) => h('input', { type:'text', class:'grow', value:id, placeholder:'책 ID 또는 이야기상자 ID', oninput:e => { b.requiredStoryID[i] = e.target.value; touch(); } }), () => b.requiredStoryID.push(''), '＋ 선행 이야기 추가', '선행 이야기가 없습니다.'),
+    listRows(b.requiredStoryID, (id, i) => h('input', { type:'text', class:'grow', value:id, placeholder:'책 ID 또는 이야기상자 ID', oninput:e => { b.requiredStoryID[i] = lettersOnly(e.target); touch(); } }), () => b.requiredStoryID.push(''), '＋ 선행 이야기 추가', '선행 이야기가 없습니다.'),
     h('div', { class:'sec' }, '진척도 보상'), h('p', { class:'fh', style:'margin-top:-4px' }, '별의 진척도(이야기상자들의 별 합 ÷ 별을 얻을 수 있는 이야기상자 수 × 3)가 기준 이상이면 받을 수 있습니다. 보상 정의 번호는 딕셔너리의 Dictionary_Rewards 번호입니다.'),
     listRows(b.progressRewards, r => [h('label', { class:'grow' }, h('span', { class:'fl' }, '기준 (0~1)'), h('input', { type:'number', step:'0.05', min:'0', max:'1', value:r.threshold, oninput:e => { const v = parseFloat(e.target.value); if (!Number.isNaN(v)) { r.threshold = v; touch(); } } })),
       h('label', { class:'grow' }, h('span', { class:'fl' }, '보상 정의 번호'), h('input', { type:'number', step:'1', value:r.rewardDef, oninput:e => { const v = parseInt(e.target.value, 10); if (!Number.isNaN(v)) { r.rewardDef = v; touch(); } } }))],
@@ -1362,7 +1366,7 @@ function viewBox() {
   return h('div', null,
     h('h2', null, '이야기상자 ' + (i + 1)), h('p', { class:'lead' }, '책 정보 화면에 이야기상자로 나타납니다.'),
     h('div', { class:'grid2' }, fText(box, 'Title', '제목', { after:renderTree }), fText(box, 'subtitle', '부제목')),
-    h('div', { class:'grid2' }, fText(box, 'ID', '이야기상자 ID', { help:'진행 기록의 키입니다. 책 안에서 겹치지 않게 정하세요.' }), fText(box, 'imageAddress', '이야기 이미지 주소', { help:'Addressables 주소 (글자로만 저장)' })),
+    h('div', { class:'grid2' }, fText(box, 'ID', '이야기상자 ID', { help:'영문 알파벳만. 진행 기록과 더빙 키에 쓰이므로 겹치지 않게 정하세요.' }), fText(box, 'imageAddress', '이야기 이미지 주소', { help:'Addressables 주소 (글자로만 저장)' })),
     fText(box, 'statement', '이야기 설명', { area:true, rows:3, help:'상세정보 창에 보입니다.' }),
     chartSection(i),
     h('div', { class:'sec' }, '구성'), kind,
@@ -1575,7 +1579,7 @@ function viewStory() {
     h('h2', null, (part === 'before' ? '앞 이야기' : '뒤 이야기') + ' · ' + (box.Title || '제목 없음')),
     h('p', { class:'lead' }, '대사와 대사마다 일어나는 이벤트를 편집합니다. 편집하는 줄이 오른쪽 미리보기에 바로 나타납니다.'),
     used ? null : h('div', { class:'note' }, '이 이야기상자의 구성에서는 이 이야기를 쓰지 않아서 내보낼 때 제외됩니다. 구성은 이야기상자 정보에서 바꿀 수 있습니다.'),
-    h('div', { class:'grid2' }, fText(story, 'Title', '이야기 제목', { help:'더빙 Addressables 키에 쓰입니다: Story_Dub_책제목_이야기제목_줄번호' })),
+    h('div', { class:'grid2' }, fText(story, 'Title', '이야기 제목', { help:'더빙 키: Story_Dub_책ID_이야기상자ID_Before(또는 After)_줄번호' })),
     h('div', { class:'sec' }, '대사 ' + story.Lines.length + '줄'),
     story.Lines.length ? story.Lines.map((_, li) => lineCard(story, li)) : h('div', { class:'empty' }, '대사가 없습니다. 아래 버튼으로 첫 줄을 추가하세요.'),
     h('button', { class:'btn pri', onclick:() => { story.Lines.push(Core.newLine()); S.line = story.Lines.length - 1; structural(true); } }, '＋ 대사 추가'));
