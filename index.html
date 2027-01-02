@@ -347,7 +347,7 @@ function canonicalize(obj, keys) {
 /* ---- 새 객체 ---- */
 const newEvent = id => ({ method: id, argument: defaultArgs(id) });
 const newLine = () => ({ CharacterID:'', Statement:'', Events:[] });
-const newStory = title => ({ Title: title || '', ID:'', Lines:[newLine()] });
+const newStory = title => ({ ID:'', Lines:[newLine()] });
 const newBattle = () => ({ enemyBoss_DictNumb:0, myBoss_DictNumb:-1, w:20, h:10, battleType:0, starQuests:[], pveEnemyPatern:null, spawnPlan:[] });
 const newBox = () => ({ Title:'새 이야기', subtitle:'', ID:'', statement:'', imageAddress:'', kind:0, chartX:0, chartY:0,
   beforStory:newStory('앞 이야기'), middleBattle:newBattle(), afterStory:newStory('뒤 이야기'),
@@ -378,8 +378,8 @@ function normLine(raw, w, where) {
 function normStory(raw, w, where) {
   if (!raw || typeof raw !== 'object') return newStory();
   const s = canonicalize(raw, STORY_KEYS);
-  delete s.subtitle;   // 옛 JSON의 앞/뒤 이야기 부제목은 무시
-  return Object.assign({}, s, { Title: str(s.Title), ID: str(s.ID),
+  delete s.Title; delete s.subtitle;   // 옛 JSON의 앞/뒤 이야기 이름·부제목은 무시
+  return Object.assign({}, s, { ID: str(s.ID),
     Lines: arr(s.Lines).map((l, i) => normLine(l, w, where + ' ' + (i + 1) + '번째 줄')) });
 }
 function normBattle(raw) {
@@ -431,7 +431,7 @@ function exportBook(book, opts) {
   const out = JSON.parse(JSON.stringify(book));
   out.Stories.forEach(b => {
     delete b.DidSeen; delete b.battleEveluation;
-    [b.beforStory, b.afterStory].forEach(st => { if (st) delete st.subtitle; });   // 예전 기록에 남은 값 제거
+    [b.beforStory, b.afterStory].forEach(st => { if (st) { delete st.Title; delete st.subtitle; } });   // 예전 기록에 남은 값 제거
     if (o.pruneUnused) {
       if (b.kind === 0) { b.middleBattle = null; b.afterStory = null; }
       else if (b.kind === 1) { b.beforStory = null; b.afterStory = null; }
@@ -748,14 +748,14 @@ function sampleBook() {
     requiredStoryID:[], progressRewards:[{ threshold:0.5, rewardDef:2 }, { threshold:1, rewardDef:3 }],
     Stories:[
       { Title:'첫 만남', subtitle:'폐허의 입구', ID:'firstMeeting', statement:'새벽의 폐허에서 경비병과 마주친다.', imageAddress:'Story_Img_Ch1_S1', kind:2,
-        beforStory:{ Title:'첫 만남_앞', ID:'', Lines:[
+        beforStory:{ ID:'', Lines:[
           ln('', '새벽, 폐허가 된 도시의 입구.', ev(208,'Story_BG_Ruins_Dawn','2','0.02'), ev(403,'Story_BGM_Dawn'), ev(101)),
           ln('hero', '…여기가 그 문인가.', ev(201,'하루','Story_Ch_Haru','hero'), ev(205,'hero','-520','-40','0'), ev(204,'hero','-300','-40','1.5'), ev(107,'#FFD24DFF','7','9'), ev(111,'7','9')),
           ln('guard', '멈춰라. 여기는 출입 금지 구역이다.', ev(201,'경비병','Story_Ch_Guard','guard'), ev(205,'guard','520','-40','0'), ev(203,'guard','Surprise'), ev(108,'60'), ev(111,'0','2')),
           ln('hero', '잠깐만요, 사정이 있어서요.', ev(203,'hero','Sad'), ev(206,'guard','330','-40','3')),
           ln('guard', '…흠, 따라와라.', ev(401,'Story_SFX_Door'), ev(208,'Story_BG_Ruins_Gate','1','0'), ev(109)) ] },
         middleBattle:{ enemyBoss_DictNumb:10, myBoss_DictNumb:-1, w:20, h:10, battleType:0, starQuests:[{ type:0, param:1 }, { type:1, param:60 }, { type:2, param:12 }] },
-        afterStory:{ Title:'첫 만남_뒤', ID:'', Lines:[
+        afterStory:{ ID:'', Lines:[
           ln('hero', '…끝났네.', ev(201,'하루','Story_Ch_Haru','hero'), ev(205,'hero','-300','-40','0'), ev(208,'Story_BG_Ruins_Dawn','1','0')),
           ln('', '문은 아직 닫혀 있었다.', ev(101), ev(105)) ] },
         entryFee:[{ itemDictNumber:0, amount:1 }], fixedRewardDef:1, firstClearRewardDef:2, firstThreeStarRewardDef:3 },
@@ -765,7 +765,7 @@ function sampleBook() {
                      { dictNumber:13, unitName:'칼든 개', displayName:'정예 칼든 개', time:45, x:17, y:3, level:30, memo:'중반 압박' }] },
         fixedRewardDef:1 },
       { Title:'에필로그', subtitle:'이야기만', ID:'epilogue', statement:'이야기만 진행한다.', imageAddress:'', kind:0,
-        beforStory:{ Title:'에필로그', ID:'', Lines:[ ln('', '그날 이후, 문은 한 번도 열리지 않았다.', ev(101)) ] } }
+        beforStory:{ ID:'', Lines:[ ln('', '그날 이후, 문은 한 번도 열리지 않았다.', ev(101)) ] } }
     ] });
 }
 
@@ -1579,7 +1579,6 @@ function viewStory() {
     h('h2', null, (part === 'before' ? '앞 이야기' : '뒤 이야기') + ' · ' + (box.Title || '제목 없음')),
     h('p', { class:'lead' }, '대사와 대사마다 일어나는 이벤트를 편집합니다. 편집하는 줄이 오른쪽 미리보기에 바로 나타납니다.'),
     used ? null : h('div', { class:'note' }, '이 이야기상자의 구성에서는 이 이야기를 쓰지 않아서 내보낼 때 제외됩니다. 구성은 이야기상자 정보에서 바꿀 수 있습니다.'),
-    h('div', { class:'grid2' }, fText(story, 'Title', '이야기 제목', { help:'더빙 키: Story_Dub_책ID_이야기상자ID_Before(또는 After)_줄번호' })),
     h('div', { class:'sec' }, '대사 ' + story.Lines.length + '줄'),
     story.Lines.length ? story.Lines.map((_, li) => lineCard(story, li)) : h('div', { class:'empty' }, '대사가 없습니다. 아래 버튼으로 첫 줄을 추가하세요.'),
     h('button', { class:'btn pri', onclick:() => { story.Lines.push(Core.newLine()); S.line = story.Lines.length - 1; structural(true); } }, '＋ 대사 추가'));
